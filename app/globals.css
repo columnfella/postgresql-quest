@@ -2329,3 +2329,7 @@ code { background: var(--ide-panel-2); color: var(--ink); border-radius: 3px; }
 }
 /* full-screen terminal drawn over the current page (which stays mounted underneath) */
 .term-overlay { position: fixed; left: var(--ab); right: 0; top: 0; bottom: var(--sbh); z-index: 37; overflow: auto; background: var(--bg-c); }
+.erd-zoom { display: flex; align-items: center; gap: 4px; margin: 6px 0; }
+.erd-zoom .icon-btn { width: 26px; height: 26px; border: 1px solid var(--line); }
+.erd-zoom .link-btn { padding: 2px 6px; font-size: 12.5px; }
+.erd-fk path { stroke-linejoin: round; }

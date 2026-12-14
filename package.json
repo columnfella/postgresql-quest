@@ -9,7 +9,7 @@
     "typecheck": "tsc --noEmit -p .",
     "test": "npm run test:sql && npm run test:unit",
     "test:sql": "node --no-warnings scripts/check-sql.ts",
-    "test:unit": "node --no-warnings scripts/check-mastery.ts && node --no-warnings scripts/check-calc.ts && node --no-warnings scripts/check-ba2.ts && node --no-warnings scripts/check-tex.ts && node --no-warnings scripts/fixed-order.ts",
+    "test:unit": "node --no-warnings scripts/check-mastery.ts && node --no-warnings scripts/check-tex.ts && node --no-warnings scripts/fixed-order.ts",
     "content:fixed-order": "node --no-warnings scripts/fixed-order.ts --write"
   },
   "dependencies": {

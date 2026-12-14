@@ -15,7 +15,6 @@ import Lesson, { type LessonResult } from './Lesson';
 import Match from './Match';
 import Onboarding from './Onboarding';
 import Results from './Results';
-import CalcDock from './Calc';
 import { BadgeToast, ProfilePanel, RenamePanel, SettingsPanel } from './Panels';
 import { Asset } from './ui';
 import { ActivityBar, StatusBar, TerminalDock, type ActivityId } from './Ide';
@@ -229,7 +228,6 @@ export default function Game({ course: raw }: { course: Course }) {
             <ProfilePanel open={panel === 'profile'} onClose={() => setPanel(null)} g={g} onRename={() => setPanel('rename')} />
             <RenamePanel open={panel === 'rename'} onClose={() => setPanel(null)} g={g} />
             <SettingsPanel open={panel === 'settings'} onClose={() => setPanel(null)} g={g} />
-            {course.calculator && <CalcDock open={panel === 'calc'} onClose={closeCalc} />}
             <BadgeToast badge={g.newBadges[0] ?? null} onDone={g.dismissBadge} />
           </div>
         )}

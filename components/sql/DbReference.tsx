@@ -1,8 +1,8 @@
 'use client';
 // Reference sheet of the class "university" database, read live from PostgreSQL's catalog: an ER diagram of the tables
 // and foreign keys, then every table's columns, keys, referential actions and sample rows.
-import { KeyRound, Link2 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { KeyRound, Link2, Maximize2, Minus, Plus } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { pg, type FkInfo, type SchemaTable } from '@/lib/pg/client';
 import { PgStarting, ResultPre, usePg } from './common';
 
@@ -54,9 +54,43 @@ export function DbReference({ compact }: { compact?: boolean }) {
       return { t, x: p[0] * GX + 10, y: p[1] * GY + 10, h: HEAD + t.columns.length * LINE + 8 };
     });
   }, [schema]);
-  const at = (name: string) => boxes.find((b) => b.t.table === name);
-  const width = Math.max(...boxes.map((b) => b.x + W), 0) + 10;
+  const width = Math.max(...boxes.map((b) => b.x + W), 0) + 40;
   const height = Math.max(...boxes.map((b) => b.y + b.h), 0) + 10;
+
+  // zoom: fits the available width by default (never above 100%); −/+ step from there, Fit goes back
+  const scroller = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(1);
+  const [zoom, setZoom] = useState<number | null>(null); // null = follow fit
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || !width) return;
+    const ro = new ResizeObserver(() => setFit(Math.min(1, (el.clientWidth - 16) / width)));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [width, boxes.length]);
+  const z = zoom ?? fit;
+
+  // right-angled connectors from the FK column to the referenced column, running through the gaps between columns
+  const lines = useMemo(() => {
+    if (!ref) return [];
+    const rowY = (bx: (typeof boxes)[number], col: string) => {
+      const i = Math.max(0, bx.t.columns.findIndex((c) => c.name === col));
+      return bx.y + HEAD + i * LINE + LINE / 2 + 1;
+    };
+    const lanes = new Map<number, number>();
+    const lane = (gx: number) => { const n = lanes.get(gx) ?? 0; lanes.set(gx, n + 1); return ((n % 5) - 2) * 7; };
+    return ref.fks.flatMap((f) => {
+      const a = boxes.find((b) => b.t.table === f.from_table), b = boxes.find((b2) => b2.t.table === f.to_table);
+      if (!a || !b) return [];
+      const sy = rowY(a, f.from_cols.split(', ')[0]), ey = rowY(b, f.to_cols.split(', ')[0]);
+      let d: string;
+      if (a === b) { const x0 = a.x + W; d = `M ${x0} ${sy} H ${x0 + 16} V ${ey} H ${x0}`; }
+      else if (b.x > a.x) { const g = b.x - (GX - W) / 2; const gx = g + lane(g); d = `M ${a.x + W} ${sy} H ${gx} V ${ey} H ${b.x}`; }
+      else if (b.x < a.x) { const g = b.x + W + (GX - W) / 2; const gx = g + lane(g); d = `M ${a.x} ${sy} H ${gx} V ${ey} H ${b.x + W}`; }
+      else { const g = a.x + W + 14; const gx = g + lane(g) + 14; d = `M ${a.x + W} ${sy} H ${gx} V ${ey} H ${b.x + W}`; }
+      return [{ d, f }];
+    });
+  }, [ref, boxes]);
 
   if (status !== 'ready') return <PgStarting status={status} error={error} />;
   if (err) return <pre className="out-error">{err}</pre>;
@@ -66,33 +100,27 @@ export function DbReference({ compact }: { compact?: boolean }) {
     <div className={`dbref ${compact ? 'compact' : ''}`}>
       <section>
         <h3>ER diagram</h3>
-        <p className="small muted">{schema.length} tables, {ref.fks.length} foreign keys, read from the catalog of a fresh copy of the class script. A line goes from the referencing table (●) to the referenced one (▶).</p>
-        <div className="erd-scroll">
-          <div className="erd" style={{ width, height }}>
+        <p className="small muted">{schema.length} tables, {ref.fks.length} foreign keys, read from the catalog of a fresh copy of the class script. Each line runs from a foreign-key column (●) to the key it references (▶). Hover a line for its rule.</p>
+        <div className="erd-zoom" role="group" aria-label="Zoom">
+          <button className="icon-btn" onClick={() => setZoom(Math.max(0.3, Math.round((z - 0.1) * 10) / 10))} aria-label="Zoom out" title="Zoom out"><Minus size={14} /></button>
+          <span className="small muted">{Math.round(z * 100)}%</span>
+          <button className="icon-btn" onClick={() => setZoom(Math.min(1.6, Math.round((z + 0.1) * 10) / 10))} aria-label="Zoom in" title="Zoom in"><Plus size={14} /></button>
+          <button className="link-btn" onClick={() => setZoom(null)} title="Fit the width"><Maximize2 size={13} /> Fit</button>
+        </div>
+        <div className="erd-scroll" ref={scroller}>
+          <div style={{ width: width * z, height: height * z }}>
+          <div className="erd" style={{ width, height, transform: `scale(${z})`, transformOrigin: '0 0' }}>
             <svg className="erd-lines" width={width} height={height} aria-hidden>
               <defs>
-                <marker id="erd-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" className="erd-head" /></marker>
-                <marker id="erd-start" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6"><circle cx="5" cy="5" r="4" className="erd-head" /></marker>
+                <marker id="erd-end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 1 L10 5 L0 9 z" className="erd-head" /></marker>
+                <marker id="erd-start" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5"><circle cx="5" cy="5" r="4" className="erd-head" /></marker>
               </defs>
-              {ref.fks.map((f, i) => {
-                const a = at(f.from_table), b = at(f.to_table);
-                if (!a || !b) return null;
-                let d: string;
-                if (a === b) d = `M ${a.x + W} ${a.y + 34} c 36 0 36 40 0 40`;
-                else if (a.x !== b.x) {
-                  const sx = b.x > a.x ? a.x + W : a.x, ex = b.x > a.x ? b.x : b.x + W, sy = a.y + 13 + (i % 3) * 6, ey = b.y + 13 + (i % 3) * 6, mx = (sx + ex) / 2;
-                  d = `M ${sx} ${sy} C ${mx} ${sy}, ${mx} ${ey}, ${ex} ${ey}`;
-                } else {
-                  const down = b.y > a.y, sx = a.x + W / 2 + ((i % 3) - 1) * 24, sy = down ? a.y + a.h : a.y, ey = down ? b.y : b.y + b.h, my = (sy + ey) / 2;
-                  d = `M ${sx} ${sy} C ${sx} ${my}, ${sx} ${my}, ${sx} ${ey}`;
-                }
-                return (
-                  <g key={i} className="erd-fk">
-                    <path d={d} markerStart="url(#erd-start)" markerEnd="url(#erd-end)" />
-                    <title>{`${f.name}: ${f.from_table}(${f.from_cols}) → ${f.to_table}(${f.to_cols}) ${f.rules}`}</title>
-                  </g>
-                );
-              })}
+              {lines.map(({ d, f }, i) => (
+                <g key={i} className="erd-fk">
+                  <path d={d} markerStart="url(#erd-start)" markerEnd="url(#erd-end)" />
+                  <title>{`${f.name}: ${f.from_table}(${f.from_cols}) → ${f.to_table}(${f.to_cols}) ${f.rules}`}</title>
+                </g>
+              ))}
             </svg>
             {boxes.map(({ t, x, y }) => (
               <div key={t.table} className="erd-box" style={{ left: x, top: y, width: W }}>
@@ -105,6 +133,7 @@ export function DbReference({ compact }: { compact?: boolean }) {
                 ))}
               </div>
             ))}
+          </div>
           </div>
         </div>
       </section>
