@@ -18,9 +18,11 @@ import Results from './Results';
 import CalcDock from './Calc';
 import { BadgeToast, ProfilePanel, RenamePanel, SettingsPanel } from './Panels';
 import { Asset } from './ui';
+import { ActivityBar, StatusBar, TerminalDock, type ActivityId } from './Ide';
 
 // the SQL screens load PostgreSQL (WebAssembly) only when opened, keeping the home page light
 const LabScreen = dynamic(() => import('./sql/LabScreen'), { ssr: false, loading: () => <div className="onboard"><span className="spinner" aria-label="Loading exercise" /></div> });
+const DbReferencePage = dynamic(() => import('./sql/DbReference'), { ssr: false, loading: () => <div className="onboard"><span className="spinner" aria-label="Loading reference" /></div> });
 const Terminal = dynamic(() => import('./sql/Terminal'), { ssr: false, loading: () => <div className="onboard"><span className="spinner" aria-label="Loading terminal" /></div> });
 
 // interactive lessons (template + visuals) load only when one is opened, keeping the home page light
@@ -60,7 +62,8 @@ type Screen =
   | { v: 'evaluate'; chapterId: string }
   | { v: 'results'; lesson: L; r: LessonResult }
   | { v: 'lab'; chapterId: string; lab: LabMeta }
-  | { v: 'terminal'; from: Screen };
+  | { v: 'terminal'; from: Screen }
+  | { v: 'reference'; from: Screen };
 
 export type PanelId = 'profile' | 'settings' | 'calc' | 'rename' | 'terminal';
 
@@ -73,12 +76,29 @@ export default function Game({ course: raw }: { course: Course }) {
   const closeCalc = useCallback(() => setPanel((p) => (p === 'calc' ? null : p)), []);
 
   useEffect(() => { if (!g.profile) setScreen({ v: 'home' }); }, [g.profile]);
+  // VS Code's Ctrl+` toggles the terminal panel
+  const [dock, setDock] = useState(false);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => { if (e.ctrlKey && (e.key === '`' || e.code === 'Backquote')) { e.preventDefault(); setDock((d) => !d); } };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, []);
 
   // the calculator belongs to the screen it was opened on: leaving that screen (quitting or finishing a
   // lesson, going home…) closes it. Its numbers are kept for next time.
   useEffect(() => { closeCalc(); }, [screen, closeCalc]);
   const go = (s: Screen) => { setScreen(s); window.scrollTo({ top: 0 }); };
   const openPanel = (p: PanelId) => (p === 'terminal' ? go({ v: 'terminal', from: screen.v === 'terminal' ? { v: 'home' } : screen }) : setPanel(p));
+  const fromOf = (s: Screen): Screen => (s.v === 'terminal' || s.v === 'reference' ? s.from : s);
+  const pick = (id: ActivityId) => {
+    if (id === 'home') go({ v: 'home' });
+    else if (id === 'reference') go({ v: 'reference', from: fromOf(screen) });
+    else if (id === 'terminal') go({ v: 'terminal', from: fromOf(screen) });
+    else if (id === 'dock') setDock((d) => !d);
+    else setPanel(id);
+  };
+  const activity: ActivityId | null = screen.v === 'home' || screen.v === 'chapter' ? 'home' : screen.v === 'reference' ? 'reference' : screen.v === 'terminal' ? 'terminal' : null;
+  const where = screen.v === 'home' ? 'chapters' : screen.v === 'reference' ? 'database reference' : screen.v === 'terminal' ? 'psql' : 'chapterId' in screen ? `${course.chapterMap[screen.chapterId]?.title ?? ''}${screen.v === 'lab' ? ` › ${screen.lab.title}` : ''}` : screen.v === 'chapter' ? course.chapterMap[screen.id]?.title ?? '' : screen.v === 'learn' ? screen.lesson.title : screen.v === 'play' || screen.v === 'results' ? screen.lesson.title : '';
   const play = (lesson: L) => go({ v: 'play', lesson });
   const back = (lesson: L) => go({ v: 'chapter', id: lesson.chapterId });
 
@@ -113,11 +133,12 @@ export default function Game({ course: raw }: { course: Course }) {
   return (
     <CourseProvider value={course}>
       <LazyMotion features={domAnimation} strict>
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion="always">
         {!g.profile ? (
           <Onboarding register={g.register} savedNames={g.savedNames} />
         ) : (
-          <div className="app">
+          <div className={`app ide ${dock ? 'has-dock' : ''}`}>
+            <ActivityBar active={activity} dock={dock} onPick={pick} />
             {(screen.v === 'home' || screen.v === 'chapter') && (
               <div className="top-stack">
                 <TopBar g={g} openPanel={openPanel} onHome={() => go({ v: 'home' })} />
@@ -137,6 +158,11 @@ export default function Game({ course: raw }: { course: Course }) {
               {screen.v === 'lab' && course.chapterMap[screen.chapterId] && (
                 <m.div key={'lab' + screen.lab.key} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
                   <LabScreen g={g} chapter={course.chapterMap[screen.chapterId]} meta={screen.lab} onExit={() => go({ v: 'chapter', id: screen.chapterId })} onOpen={(lab) => go({ v: 'lab', chapterId: screen.chapterId, lab })} />
+                </m.div>
+              )}
+              {screen.v === 'reference' && (
+                <m.div key="reference" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
+                  <DbReferencePage onBack={() => go(screen.from)} />
                 </m.div>
               )}
               {screen.v === 'terminal' && (
@@ -196,6 +222,8 @@ export default function Game({ course: raw }: { course: Course }) {
               )}
             </AnimatePresence>
 
+            {dock && <TerminalDock user={g.profile.name} onClose={() => setDock(false)} />}
+            <StatusBar g={g} where={where} onDock={() => setDock((d) => !d)} />
             <ProfilePanel open={panel === 'profile'} onClose={() => setPanel(null)} g={g} onRename={() => setPanel('rename')} />
             <RenamePanel open={panel === 'rename'} onClose={() => setPanel(null)} g={g} />
             <SettingsPanel open={panel === 'settings'} onClose={() => setPanel(null)} g={g} />

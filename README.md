@@ -2,15 +2,15 @@
 
 A practice app for **CSC 3326 Database Systems (Fall 2026)**: interactive lessons, quizzes and LeetCode-style SQL
 exercises, all running on **real PostgreSQL inside your browser**, loaded with the university database used in class.
-It is built on the Management Quest engine (Next.js 15, React 19, TypeScript, Framer Motion) with a database-console look.
+It is built on the Management Quest engine (Next.js 15, React 19, TypeScript, Framer Motion) with an IDE look (VS Code activity and status bars, JetBrains New UI colours, syntax-coloured SQL editor). No sound effects.
 
 | Ch. | Topic | Learn | Quiz | SQL Lab |
 | --- | --- | --- | --- | --- |
-| 1 | Nested queries & subqueries: scalar, IN / NOT IN, EXISTS, correlated, in SELECT and FROM | 2 | 19 | 12 |
-| 2 | Aggregate functions: COUNT/SUM/AVG/MIN/MAX, GROUP BY, HAVING, ROLLUP | 2 | 17 | 13 |
-| 3 | SQL functions & procedures: built-ins, CASE/COALESCE, SQL and PL/pgSQL functions, CALL, recursive CTEs | 2 | 18 | 13 |
-| 4 | Triggers: BEFORE/AFTER, row/statement level, NEW/OLD, the class capacity trigger, INSTEAD OF | 2 | 17 | 11 |
-| 5 | Normalization: FDs, keys, 1NF, 2NF, 3NF, BCNF, 4NF, lossless and dependency-preserving decomposition | 2 | 21 | 11 |
+| 1 | Nested queries & subqueries: scalar, IN / NOT IN, EXISTS, correlated, in SELECT and FROM, subqueries in UPDATE/DELETE, set operators, joins | 3 | 29 | 20 |
+| 2 | Aggregate functions: COUNT/SUM/AVG/MIN/MAX, GROUP BY, HAVING, ROLLUP, aggregates over joins | 2 | 24 | 19 |
+| 3 | SQL functions & procedures: built-ins, CASE/COALESCE, LIKE/regex, casts, SQL and PL/pgSQL functions, CALL, recursive CTEs | 2 | 27 | 19 |
+| 4 | Triggers: BEFORE/AFTER, row/statement level, NEW/OLD, the class capacity trigger, INSTEAD OF, integrity constraints and FK rules | 3 | 26 | 15 |
+| 5 | Normalization: FDs, keys, 1NF, 2NF, 3NF, BCNF, 4NF, lossless and dependency-preserving decomposition | 2 | 31 | 14 |
 
 Lab exercises go Beginner → Intermediate → Advanced → Challenging in every chapter.
 
@@ -25,6 +25,14 @@ Lab exercises go Beginner → Intermediate → Advanced → Challenging in every
   expected columns, live schema with sample rows, hints, and a solution unlocked after solving. *Run* executes on a scratch
   copy; *Submit* grades on fresh copies by comparing **result sets**, never SQL text, and shows the row-level difference.
   DDL, function and trigger exercises are graded by test queries run after your SQL.
+- **Visualize**: after a Run (Lab tab "Visualize", or the Visualize button in lessons) the app draws what your query did:
+  Venn diagrams of the rows kept by joins, EXISTS / NOT EXISTS, IN / NOT IN and UNION / INTERSECT / EXCEPT (with real
+  counts of each side), and the steps PostgreSQL executed (from `EXPLAIN ANALYZE`) with actual row counts, filtered
+  rows and how many times a correlated subquery ran.
+- **Database reference**: an ER diagram and every table's columns, keys, foreign-key rules and sample rows, read live
+  from the catalog (activity bar, or "Schema & data" in any exercise).
+- **Terminal panel**: Ctrl+` (or the activity bar / status bar) opens a VS Code-style terminal panel on any screen for
+  separate commands on your own copy of the database.
 - **Learn**: hand-built lessons with editable, runnable SQL boxes and practice items graded on PostgreSQL.
 - **Quiz, match games, key concepts, cheat sheet, final-exam practice, Evaluate**: kept from Management Quest.
 - **Progress**: pick a username, no account or password. XP, stars, solved exercises and badges are stored in
@@ -67,6 +75,6 @@ npm run typecheck
 
 ## Credits
 
-- Course material: CSC 3326 (N. Assem), university database script and in-class SQL; Watt & Eng, *Database Design*, 2nd ed. (ch. 11–12).
+- Course material: CSC 3326 (N. Assem), university database script and in-class SQL; Watt & Eng, *Database Design*, 2nd ed. (ch. 9, 11, 12, 16).
 - Database engine: [PGlite](https://pglite.dev) (PostgreSQL compiled to WebAssembly; Apache 2.0 / PostgreSQL License).
 - UI icons: [Lucide](https://lucide.dev) (ISC). Confetti: [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC).

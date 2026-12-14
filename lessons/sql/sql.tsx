@@ -1,13 +1,14 @@
 'use client';
 // Live SQL inside lessons: a runnable example box and a practice check graded on real PostgreSQL.
 // Both use the same worker as the terminal and the SQL Lab (lib/pg/client.ts); nothing is simulated.
-import { Play, RotateCcw, Send } from 'lucide-react';
+import { BarChart3, Play, RotateCcw, Send } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import type { CustomCheck } from '@/lib/learn';
 import { pg } from '@/lib/pg/client';
 import type { Block } from '@/lib/pg/run';
 import { Btn } from '@/components/ui';
 import { Output, PgStarting, ResultPre, SqlEditor, usePg } from '@/components/sql/common';
+import { QueryVizLoader } from '@/components/sql/QueryViz';
 
 /** A query you can run and edit, on a scratch copy of the university database shared by the lesson. */
 export function SqlRunner({ sql, title, note, setup = '', rows = 5 }: { sql: string; title?: ReactNode; note?: ReactNode; setup?: string; rows?: number }) {
@@ -15,11 +16,13 @@ export function SqlRunner({ sql, title, note, setup = '', rows = 5 }: { sql: str
   const [code, setCode] = useState(sql);
   const [blocks, setBlocks] = useState<Block[]>([]);
   const [busy, setBusy] = useState(false);
+  const [ran, setRan] = useState<string | null>(null);
+  const [viz, setViz] = useState(false);
   const name = 'lesson';
   const run = async () => {
     if (busy || status !== 'ready') return;
     setBusy(true);
-    try { setBlocks((await pg.run(name, code, { expanded: false, timing: false }, { setup })).blocks); }
+    try { const r = await pg.run(name, code, { expanded: false, timing: false }, { setup }); setBlocks(r.blocks); setRan(r.errors ? null : code); }
     catch (e) { setBlocks([{ kind: 'error', text: `ERROR:  ${(e as Error).message}`, code: '' }]); }
     finally { setBusy(false); }
   };
@@ -30,10 +33,12 @@ export function SqlRunner({ sql, title, note, setup = '', rows = 5 }: { sql: str
       <SqlEditor value={code} onChange={setCode} onRun={run} minRows={rows} label="Example query" />
       <div className="sql-runner-actions">
         <Btn variant="secondary" onClick={run} disabled={busy || status !== 'ready'}><Play size={15} /> {busy ? 'Running…' : 'Run'}</Btn>
+        {ran && <Btn variant="secondary" onClick={() => setViz((v) => !v)}><BarChart3 size={15} /> {viz ? 'Hide diagram' : 'Visualize'}</Btn>}
         {code !== sql && <button className="link-btn" onClick={() => setCode(sql)}><RotateCcw size={14} /> Original</button>}
         <span className="muted small">Ctrl+Enter · edit it and run again</span>
       </div>
       <Output blocks={blocks} />
+      {viz && ran && <QueryVizLoader key={ran} name={name} sql={ran} setup={setup} />}
       {note && <div className="sql-runner-note">{note}</div>}
     </div>
   );

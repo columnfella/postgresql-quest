@@ -31,30 +31,7 @@ export function TopBar({ g, openPanel, onHome }: { g: Game; openPanel: (p: Panel
         </button>
         <button className="brand" onClick={onHome} title="All chapters">{course.title}</button>
       </div>
-      <div className="stats">
-        <button className="icon-btn term-btn" onClick={() => { openPanel('terminal'); }} aria-label="psql terminal" title="psql terminal">
-          <SquareTerminal size={20} />
-        </button>
-        <span className="stat" title={`${s.streak}-day streak`}>
-          <Asset name="fire_3d.png" size={30} />
-          <b>{s.streak}</b>
-        </span>
-        <span className="stat" title="Coins (spend on hints)">
-          <Asset name="coin_3d.png" size={30} />
-          <b>{s.gems}</b>
-        </span>
-        {course.calculator && (
-          <button className="icon-btn" onClick={() => openPanel('calc')} aria-label="Calculator" title="Calculator">
-            <Calculator size={20} />
-          </button>
-        )}
-        <button className="icon-btn theme-btn" onClick={() => { theme.setMode(dark ? 'light' : 'dark'); }} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'}>
-          {dark ? <Sun size={20} /> : <Moon size={20} />}
-        </button>
-        <button className="icon-btn" onClick={() => openPanel('settings')} aria-label="Settings" title="Settings">
-          <Settings size={20} />
-        </button>
-      </div>
+      <div className="title-crumbs"><span>university</span><span>›</span><span>CSC 3326</span></div>
     </header>
   );
 }

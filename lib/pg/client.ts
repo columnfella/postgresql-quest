@@ -2,10 +2,12 @@
 // Page-side handle on the PostgreSQL worker (lib/pg/worker.ts). Every call has a time limit: a query that runs
 // longer (an endless loop in a function, a runaway recursive CTE…) restarts the worker, like cancelling it in psql.
 import type { ResultSet, Verdict } from './grade';
+import type { Viz } from './visualize';
 import type { RunOutput, Settings } from './run';
 import type { Field, Cell } from './format';
 
 export type SchemaTable = { table: string; columns: { name: string; type: string; pk: boolean; fk: string | null; notNull: boolean }[]; count: number; fields: Field[]; rows: Cell[][] };
+export type FkInfo = { from_table: string; from_cols: string; to_table: string; to_cols: string; name: string; rules: string };
 export type ExerciseRef = { id: string; setup: string; solution: string; check: string; ordered: boolean };
 type Open = { persist?: string };
 
@@ -65,5 +67,7 @@ export const pg = {
   close: (name: string) => call<boolean>({ op: 'close', name }),
   schema: (name: string, tables: string[], opts: { open?: Open; setup?: string } = {}) => call<SchemaTable[]>({ op: 'schema', name, tables, ...opts }, 60_000),
   expected: (ex: ExerciseRef) => call<ResultSet | null>({ op: 'expected', ex }, 60_000),
+  visualize: (name: string, sql: string, opts: { open?: Open; setup?: string } = {}) => call<Viz>({ op: 'visualize', name, sql, ...opts }),
+  reference: (name: string, open?: Open) => call<{ tables: string[]; fks: FkInfo[] }>({ op: 'reference', name, open }, 60_000),
   grade: (ex: ExerciseRef, sql: string) => call<Verdict>({ op: 'grade', ex, sql }, 25_000),
 };

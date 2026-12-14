@@ -10,6 +10,7 @@ import path from 'node:path';
 import { compare, grade, outcome, type Gradable } from '../lib/pg/grade.ts';
 import { runScript, type Db } from '../lib/pg/run.ts';
 import { splitSql } from '../lib/pg/split.ts';
+import { visualize } from '../lib/pg/visualize.ts';
 
 const root = path.join(import.meta.dirname, '..');
 const raw = (x: string) => x;
@@ -53,7 +54,18 @@ async function withDb<T>(fn: (db: Db) => Promise<T>): Promise<T> { const d = awa
     const [[db0]] = (await db.query('select current_database()', [], { rowMode: 'array' })).rows as string[][];
     if (db0 !== 'university') fail(`current_database() = ${db0}`);
   });
-  console.log(failures ? '' : '  ✓ splitter, formatter, meta-commands, comparator');
+  await withDb(async (db) => {
+    const v = await visualize(db, 'select crs_code from enroll where std_id = 1111 except select crs_code from enroll where std_id = 2222;');
+    const set = v.venns[0];
+    if (!set || set.op !== 'EXCEPT' || set.counts.a !== 19 || set.counts.b !== 17 || set.counts.both !== 13 || v.resultRows !== 6) fail(`visualize EXCEPT: ${JSON.stringify(set)} result ${v.resultRows}`);
+    const j = await visualize(db, 'select * from section s left join instructor i on i.ins_id = s.ins_id join course c on c.crs_code = s.crs_code;');
+    if (j.venns.map((x) => x.op).join() !== 'LEFT JOIN,INNER JOIN' || !j.steps) fail(`visualize joins: ${j.venns.map((x) => x.op)}`);
+    const n = await visualize(db, 'select ins_id from instructor i where not exists (select 1 from section s where s.ins_id = i.ins_id);');
+    if (n.venns[0]?.op !== 'NOT EXISTS' || n.venns[0].keep[0] !== 'A-only') fail('visualize NOT EXISTS');
+    const d = await visualize(db, 'insert into term values (9, $$x$$);');
+    if (!d.skipped) fail('visualize should skip non-queries');
+  });
+  console.log(failures ? '' : '  ✓ splitter, formatter, meta-commands, comparator, visualizer');
 }
 
 // ---- every lab of every chapter

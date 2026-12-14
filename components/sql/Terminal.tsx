@@ -22,7 +22,7 @@ Type:  \\copyright for distribution terms
        \\g or terminate with semicolon to execute query
        \\q to quit`;
 
-export function Terminal({ user, onBack }: { user: string; onBack?: () => void }) {
+export function Terminal({ user, onBack, docked }: { user: string; onBack?: () => void; docked?: boolean }) {
   const { status, error } = usePg();
   const name = 'terminal';
   const open = { persist: `term-${user.toLowerCase()}` };
@@ -139,15 +139,15 @@ export function Terminal({ user, onBack }: { user: string; onBack?: () => void }
   };
 
   return (
-    <main className="term-page">
-      <div className="term-top">
+    <main className={docked ? 'term-dock-body' : 'term-page'}>
+      {!docked && <div className="term-top">
         {onBack && <button className="back-btn" onClick={onBack}><ArrowLeft size={18} strokeWidth={3} /> Back</button>}
         <h1>psql <small>university</small></h1>
         <span className="term-tools">
           <Btn variant="secondary" onClick={() => setLines([])} title="Clear the screen (Ctrl+L)"><Eraser size={16} /> Clear</Btn>
           <Btn variant="secondary" onClick={() => setConfirmReset(true)} disabled={status !== 'ready' || busy}><RotateCcw size={16} /> Reset database</Btn>
         </span>
-      </div>
+      </div>}
       <PgStarting status={status} error={error} />
       <div className="terminal" ref={box} onClick={() => { if (!window.getSelection()?.toString()) field.current?.focus(); }}>
         {lines.map((l, i) =>
@@ -177,7 +177,7 @@ export function Terminal({ user, onBack }: { user: string; onBack?: () => void }
           </div>
         )}
       </div>
-      <p className="term-help muted small">Enter runs the line (a statement runs once it ends with <code>;</code>) · Shift+Enter new line · ↑/↓ history · Ctrl+C cancel · Ctrl+L clear · <code>\?</code> meta-commands</p>
+      {!docked && <p className="term-help muted small">Enter runs the line (a statement runs once it ends with <code>;</code>) · Shift+Enter new line · ↑/↓ history · Ctrl+C cancel · Ctrl+L clear · <code>\?</code> meta-commands</p>}
       <Modal open={confirmReset} onClose={() => setConfirmReset(false)} title="Reset the database?">
         <div className="center-col">
           <p>This drops everything you created in the terminal and reloads the original university tables and data from the class script.</p>

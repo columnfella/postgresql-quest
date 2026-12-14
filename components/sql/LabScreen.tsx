@@ -4,7 +4,6 @@
 // Submit grades it on a fresh copy: your result set is compared with the reference solution's, never the SQL text.
 import { ArrowLeft, ChevronLeft, ChevronRight, Eye, Lightbulb, Play, RotateCcw, Send, Table2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import confetti from '@/lib/confetti';
 import { labKey, loadLabs, useCourse, type Chapter, type LabExercise, type LabMeta } from '@/lib/course';
 import { onRestart, pg, type SchemaTable } from '@/lib/pg/client';
 import type { ResultSet, Verdict } from '@/lib/pg/grade';
@@ -12,10 +11,13 @@ import type { Block } from '@/lib/pg/run';
 import type { Game } from '@/lib/store';
 import { Btn } from '../ui';
 import { DiffPill } from './LabList';
-import { Output, PgStarting, Prose, ResultPre, SqlEditor, usePg } from './common';
+import { CodeBlock, Output, PgStarting, Prose, ResultPre, SqlEditor, usePg } from './common';
+import { QueryVizLoader } from './QueryViz';
+import { DbReference } from './DbReference';
+import { Modal } from '../ui';
 
 type LeftTab = 'problem' | 'schema' | 'solution';
-type OutTab = 'run' | 'verdict';
+type OutTab = 'run' | 'viz' | 'verdict';
 
 /** Stars: 3 = accepted on the first submission without hints, 2 = within three submissions and at most one hint, else 1. */
 const starsFor = (submissions: number, hints: number) => (submissions <= 1 && hints === 0 ? 3 : submissions <= 3 && hints <= 1 ? 2 : 1);
@@ -40,6 +42,8 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
   const [hintsShown, setHintsShown] = useState(0);
   const [subs, setSubs] = useState(0);
   const [reveal, setReveal] = useState(false);
+  const [lastRun, setLastRun] = useState<string | null>(null); // SQL of the last Run, for the Visualize tab
+  const [refOpen, setRefOpen] = useState(false);
   const prog = g.state.lessons[key];
   const dbName = `lab:${key}`;
   const ref = useMemo(() => (ex ? { id: ex.key, setup: ex.setup, solution: ex.solution, check: ex.check, ordered: ex.ordered } : null), [ex]);
@@ -77,6 +81,7 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
     try {
       const r = await pg.run(dbName, sql, { expanded: false, timing: false }, { setup: ex.setup });
       setBlocks(r.blocks.length ? r.blocks : [{ kind: 'info', text: '(nothing to run)' }]);
+      setLastRun(r.errors ? null : sql);
     } catch (e) {
       setBlocks([{ kind: 'error', text: `ERROR:  ${(e as Error).message}`, code: '' }]);
     } finally { setBusy(null); }
@@ -91,7 +96,6 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
       const v = await pg.grade(ref, sql);
       setVerdict(v);
       if (v.ok) {
-        confetti({ particleCount: 90, spread: 70, origin: { y: 0.7 } });
         const stars = starsFor(n, hintsShown + (reveal ? 3 : 0));
         const xp = course.diff(ex.difficulty).xp * 2;
         g.update((s) => {
@@ -180,7 +184,8 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
             </div>
           ) : left === 'schema' ? (
             <div className="lab-schema">
-              {ex.setup && <details className="setup"><summary>Setup run before your SQL</summary><pre className="prose-code">{ex.setup}</pre></details>}
+              <button className="link-btn" onClick={() => setRefOpen(true)}>Open the full database reference (ER diagram, all tables)</button>
+              {ex.setup && <details className="setup"><summary>Setup run before your SQL</summary><CodeBlock code={ex.setup} /></details>}
               {schema === null ? <span className="spinner small" /> : schema.length === 0 ? <p className="muted small">Use <code>\dt</code> and <code>\d table</code> in Run to explore any table.</p> : schema.map((t) => (
                 <div key={t.table} className="schema-table">
                   <h3>{t.table} <small>{t.count} rows</small></h3>
@@ -200,7 +205,7 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
               {canSeeSolution ? (
                 <>
                   <h3>Reference solution</h3>
-                  <pre className="prose-code">{ex.solution}</pre>
+                  <CodeBlock code={ex.solution} />
                   {ex.explanation && <><h3>Why it works</h3><Prose text={ex.explanation} /></>}
                   <p className="small muted">Any query that returns the same result is accepted: yours may look different.</p>
                 </>
@@ -230,10 +235,13 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
           <div className="card lab-out">
             <div className="lab-tabs" role="tablist">
               <button role="tab" aria-selected={out === 'run'} className={out === 'run' ? 'on' : ''} onClick={() => setOut('run')}>Output</button>
+              <button role="tab" aria-selected={out === 'viz'} className={out === 'viz' ? 'on' : ''} onClick={() => setOut('viz')}>Visualize</button>
               <button role="tab" aria-selected={out === 'verdict'} className={out === 'verdict' ? 'on' : ''} onClick={() => setOut('verdict')}>Submission{verdict ? (verdict.ok ? ' ✓' : ' ✗') : ''}</button>
             </div>
             {out === 'run' ? (
               <Output blocks={blocks} empty="Run your SQL to see PostgreSQL's output here." />
+            ) : out === 'viz' ? (
+              lastRun ? <QueryVizLoader key={lastRun} name={dbName} sql={lastRun} setup={ex?.setup} /> : <p className="out-empty">Run your SQL (without errors) to see diagrams of what it did: Venn diagrams of the rows kept and the steps PostgreSQL ran.</p>
             ) : !verdict ? (
               <p className="out-empty">Submit to have your result checked against the expected one.</p>
             ) : (
@@ -259,6 +267,9 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
           </div>
         </section>
       </div>
+      <Modal open={refOpen} onClose={() => setRefOpen(false)} title="Database reference: university" wide>
+        <DbReference compact />
+      </Modal>
     </main>
   );
 }

@@ -6,6 +6,7 @@ import { pg } from '@/lib/pg/client';
 import type { Block } from '@/lib/pg/run';
 import type { Cell, Field } from '@/lib/pg/format';
 import { formatTable } from '@/lib/pg/format';
+import { tokenize } from '@/lib/pg/highlight';
 
 type Status = 'starting' | 'ready' | 'error';
 let started: Promise<boolean> | null = null;
@@ -41,6 +42,7 @@ export function SqlEditor({ value, onChange, onRun, onSubmit, minRows = 8, label
 }) {
   const ta = useRef<HTMLTextAreaElement>(null);
   const gutter = useRef<HTMLDivElement>(null);
+  const hl = useRef<HTMLPreElement>(null);
   const lines = Math.max(minRows, value.split('\n').length);
   const key = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
@@ -70,6 +72,8 @@ export function SqlEditor({ value, onChange, onRun, onSubmit, minRows = 8, label
       <div className="sql-gutter" ref={gutter} aria-hidden>
         {Array.from({ length: lines }, (_, i) => <span key={i}>{i + 1}</span>)}
       </div>
+      <div className="sql-area">
+      <pre className="sql-hl" ref={hl} aria-hidden><Highlight code={value + '\n'} /></pre>
       <textarea
         ref={ta}
         className="sql-text"
@@ -85,9 +89,14 @@ export function SqlEditor({ value, onChange, onRun, onSubmit, minRows = 8, label
         data-enable-grammarly="false"
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={key}
-        onScroll={(e) => { if (gutter.current) gutter.current.scrollTop = e.currentTarget.scrollTop; }}
+        onScroll={(e) => {
+          const t = e.currentTarget;
+          if (gutter.current) gutter.current.scrollTop = t.scrollTop;
+          if (hl.current) { hl.current.scrollTop = t.scrollTop; hl.current.scrollLeft = t.scrollLeft; }
+        }}
         placeholder="-- write your SQL here"
       />
+      </div>
     </div>
   );
 }
@@ -113,7 +122,7 @@ export function Prose({ text }: { text: string }) {
   return (
     <div className="prose">
       {parts.map((p, i) =>
-        i % 2 ? <pre key={i} className="prose-code">{p.replace(/\n$/, '')}</pre> : p.split(/\n{2,}/).filter((x) => x.trim()).map((para, j) => <p key={`${i}-${j}`}>{inline(para)}</p>),
+        i % 2 ? <CodeBlock key={i} code={p.replace(/\n$/, '')} /> : p.split(/\n{2,}/).filter((x) => x.trim()).map((para, j) => <p key={`${i}-${j}`}>{inline(para)}</p>),
       )}
     </div>
   );
@@ -123,4 +132,14 @@ function inline(s: string) {
   return s.split(/(`[^`]+`|\*\*[^*]+\*\*)/g).map((t, i) =>
     t.startsWith('`') && t.endsWith('`') ? <code key={i}>{t.slice(1, -1)}</code> : t.startsWith('**') && t.endsWith('**') ? <b key={i}>{t.slice(2, -2)}</b> : t.split('\n').map((x, k) => (k ? [<br key={`${i}-${k}`} />, x] : x)),
   );
+}
+
+/** SQL with syntax colours (display only: never changes the text). */
+export function Highlight({ code }: { code: string }) {
+  return <>{tokenize(code).map((t, i) => (t.t === 'ws' || t.t === 'plain' ? t.v : <span key={i} className={`hl-${t.t}`}>{t.v}</span>))}</>;
+}
+
+/** A read-only code block with syntax colours. */
+export function CodeBlock({ code, className = '' }: { code: string; className?: string }) {
+  return <pre className={`prose-code ${className}`}><Highlight code={code} /></pre>;
 }

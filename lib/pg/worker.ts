@@ -10,6 +10,7 @@ import { PGlite, types } from '@electric-sql/pglite';
 import { grade, outcome, type Gradable, type ResultSet } from './grade.ts';
 import { cellText } from './format.ts';
 import { runScript, type Db, type Settings } from './run.ts';
+import { visualize } from './visualize.ts';
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -114,7 +115,9 @@ type Msg =
   | { id: number; op: 'reset'; name: string; open?: Open }
   | { id: number; op: 'grade'; ex: Ex; sql: string }
   | { id: number; op: 'expected'; ex: Ex }
-  | { id: number; op: 'schema'; name: string; open?: Open; tables: string[]; setup?: string };
+  | { id: number; op: 'schema'; name: string; open?: Open; tables: string[]; setup?: string }
+  | { id: number; op: 'visualize'; name: string; open?: Open; sql: string; setup?: string }
+  | { id: number; op: 'reference'; name: string; open?: Open };
 
 const setupDone = new Map<string, string>();
 
@@ -148,6 +151,24 @@ async function handle(m: Msg): Promise<unknown> {
       const exp = await expectedFor(m.ex);
       if (!exp) throw new Error('The reference solution returned no result.');
       return withFresh((db) => grade(db as unknown as Db, m.ex, m.sql, exp));
+    }
+    case 'visualize': {
+      const db = await get(m.name, m.open);
+      if (m.setup && setupDone.get(m.name) !== m.setup) { await db.exec(m.setup); setupDone.set(m.name, m.setup); }
+      return visualize(db as unknown as Db, m.sql);
+    }
+    case 'reference': {
+      // every user table with its foreign keys: drives the database reference sheet and ER diagram
+      const db = await get(m.name, m.open);
+      const t = await db.query<{ t: string }>(`select c.relname as t from pg_class c join pg_namespace n on n.oid = c.relnamespace
+        where c.relkind in ('r', 'p') and n.nspname = 'public' order by 1`);
+      const fks = await db.query<{ from_table: string; from_cols: string; to_table: string; to_cols: string; name: string; rules: string }>(
+        `select conrelid::regclass::text as from_table, confrelid::regclass::text as to_table, conname as name,
+                (select string_agg(attname, ', ' order by k.i) from unnest(conkey) with ordinality k(n, i) join pg_attribute a on a.attrelid = conrelid and a.attnum = k.n) as from_cols,
+                (select string_agg(attname, ', ' order by k.i) from unnest(confkey) with ordinality k(n, i) join pg_attribute a on a.attrelid = confrelid and a.attnum = k.n) as to_cols,
+                regexp_replace(pg_get_constraintdef(oid), '^.*\\)\\s*', '') as rules
+           from pg_constraint where contype = 'f' and connamespace = 'public'::regnamespace order by 1, 3`);
+      return { tables: t.rows.map((r) => r.t), fks: fks.rows };
     }
     case 'schema': {
       const db = await get(m.name, m.open);
