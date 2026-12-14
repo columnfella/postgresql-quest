@@ -64,8 +64,14 @@ export function DbReference({ compact }: { compact?: boolean }) {
   useEffect(() => {
     const el = scroller.current;
     if (!el || !width) return;
-    const ro = new ResizeObserver(() => setFit(Math.min(1, (el.clientWidth - 16) / width)));
-    ro.observe(el);
+    // measure the outer box (its width does not depend on the diagram's scrollbars), round, and ignore tiny changes:
+    // otherwise resizing the diagram toggles a scrollbar, which changes the width, which resizes the diagram again
+    const box = el.parentElement ?? el;
+    const ro = new ResizeObserver(() => {
+      const next = Math.floor(Math.min(1, (box.getBoundingClientRect().width - 24) / width) * 100) / 100;
+      setFit((f) => (Math.abs(f - next) >= 0.02 ? next : f));
+    });
+    ro.observe(box);
     return () => ro.disconnect();
   }, [width, boxes.length]);
   const z = zoom ?? fit;
