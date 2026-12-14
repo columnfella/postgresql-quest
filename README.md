@@ -6,13 +6,14 @@ It is built on the Management Quest engine (Next.js 15, React 19, TypeScript, Fr
 
 | Ch. | Topic | Learn | Quiz | SQL Lab |
 | --- | --- | --- | --- | --- |
-| 1 | Nested queries & subqueries: scalar, IN / NOT IN, EXISTS, correlated, in SELECT and FROM, subqueries in UPDATE/DELETE, set operators, joins | 3 | 29 | 20 |
-| 2 | Aggregate functions: COUNT/SUM/AVG/MIN/MAX, GROUP BY, HAVING, ROLLUP, aggregates over joins | 2 | 24 | 19 |
-| 3 | SQL functions & procedures: built-ins, CASE/COALESCE, LIKE/regex, casts, SQL and PL/pgSQL functions, CALL, recursive CTEs | 2 | 27 | 19 |
-| 4 | Triggers: BEFORE/AFTER, row/statement level, NEW/OLD, the class capacity trigger, INSTEAD OF, integrity constraints and FK rules | 3 | 26 | 15 |
-| 5 | Normalization: FDs, keys, 1NF, 2NF, 3NF, BCNF, 4NF, lossless and dependency-preserving decomposition | 2 | 31 | 14 |
+| 1 | Joins & set operations: INNER, CROSS, NATURAL, USING, LEFT/RIGHT/FULL, self joins, UNION, INTERSECT, EXCEPT | 2 | 27 | 17 |
+| 2 | Nested queries & subqueries: scalar, IN / NOT IN, EXISTS, correlated, in SELECT and FROM, subqueries in UPDATE/DELETE, set operators, joins | 3 | 29 | 20 |
+| 3 | Aggregate functions: COUNT/SUM/AVG/MIN/MAX, GROUP BY, HAVING, ROLLUP, aggregates over joins | 2 | 24 | 19 |
+| 4 | SQL functions & procedures: built-ins, CASE/COALESCE, LIKE/regex, casts, SQL and PL/pgSQL functions, CALL, recursive CTEs | 2 | 27 | 19 |
+| 5 | Triggers: BEFORE/AFTER, row/statement level, NEW/OLD, the class capacity trigger, INSTEAD OF, integrity constraints and FK rules | 3 | 26 | 15 |
+| 6 | Normalization: FDs, keys, 1NF, 2NF, 3NF, BCNF, 4NF, lossless and dependency-preserving decomposition | 2 | 31 | 14 |
 
-Lab exercises go Beginner → Intermediate → Advanced → Challenging in every chapter.
+Six chapters. Lab exercises go Beginner → Intermediate → Advanced → Challenging in every chapter.
 
 ## Features
 

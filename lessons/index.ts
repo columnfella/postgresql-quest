@@ -4,6 +4,10 @@
 import { learnId, type LearnLesson, type LearnMeta } from '@/lib/learn';
 
 const registry: Record<string, LearnMeta[]> = {
+  '00-joins-and-set-operations': [
+    { slug: 'join-family', title: 'The join family', summary: 'INNER, LEFT, RIGHT, FULL, CROSS, NATURAL and USING, each with its Venn diagram.', minutes: 9, icon: 'db_joins.svg', load: () => import('./sql/00a-join-family') },
+    { slug: 'self-joins-and-sets', title: 'Self joins, composite keys and set operators', summary: 'Join a table to itself, match composite keys, UNION / INTERSECT / EXCEPT as Venn regions.', minutes: 9, icon: 'db_joins.svg', load: () => import('./sql/00b-self-and-sets') },
+  ],
   '01-nested-queries': [
     { slug: 'subqueries', title: 'Subqueries: where and what shape', summary: 'Scalar, list and table subqueries in WHERE, FROM and SELECT, run live.', minutes: 8, icon: 'db_nested.svg', load: () => import('./sql/01a-subqueries') },
     { slug: 'exists-not-in', title: 'EXISTS, correlation and the NOT IN trap', summary: 'Semi-joins, anti-joins, and why NOT IN returns nothing when a NULL sneaks in.', minutes: 8, icon: 'db_nested.svg', load: () => import('./sql/01b-exists') },
