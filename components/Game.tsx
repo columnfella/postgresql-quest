@@ -22,7 +22,7 @@ import { ActivityBar, StatusBar, TerminalDock, type ActivityId } from './Ide';
 
 // the SQL screens load PostgreSQL (WebAssembly) only when opened, keeping the home page light
 const LabScreen = dynamic(() => import('./sql/LabScreen'), { ssr: false, loading: () => <div className="onboard"><span className="spinner" aria-label="Loading exercise" /></div> });
-const DbReferencePage = dynamic(() => import('./sql/DbReference'), { ssr: false, loading: () => <div className="onboard"><span className="spinner" aria-label="Loading reference" /></div> });
+const DbReference = dynamic(() => import('./sql/DbReference').then((x) => x.DbReference), { ssr: false, loading: () => <p className="out-empty"><span className="spinner small" /> Loading the reference…</p> });
 const Terminal = dynamic(() => import('./sql/Terminal'), { ssr: false, loading: () => <div className="onboard"><span className="spinner" aria-label="Loading terminal" /></div> });
 
 // interactive lessons (template + visuals) load only when one is opened, keeping the home page light
@@ -61,9 +61,7 @@ type Screen =
   | { v: 'final' }
   | { v: 'evaluate'; chapterId: string }
   | { v: 'results'; lesson: L; r: LessonResult }
-  | { v: 'lab'; chapterId: string; lab: LabMeta }
-  | { v: 'terminal'; from: Screen }
-  | { v: 'reference'; from: Screen };
+  | { v: 'lab'; chapterId: string; lab: LabMeta };
 
 export type PanelId = 'profile' | 'settings' | 'calc' | 'rename' | 'terminal';
 
@@ -88,17 +86,20 @@ export default function Game({ course: raw }: { course: Course }) {
   // lesson, going home…) closes it. Its numbers are kept for next time.
   useEffect(() => { closeCalc(); }, [screen, closeCalc]);
   const go = (s: Screen) => { setScreen(s); window.scrollTo({ top: 0 }); };
-  const openPanel = (p: PanelId) => (p === 'terminal' ? go({ v: 'terminal', from: screen.v === 'terminal' ? { v: 'home' } : screen }) : setPanel(p));
-  const fromOf = (s: Screen): Screen => (s.v === 'terminal' || s.v === 'reference' ? s.from : s);
+  // The database reference (side panel) and the full-screen terminal (overlay) open ON TOP of the current screen,
+  // which stays mounted: a lesson, quiz or exercise keeps its progress while you look something up.
+  const [side, setSide] = useState(false);
+  const [full, setFull] = useState(false);
+  const openPanel = (p: PanelId) => (p === 'terminal' ? setFull(true) : setPanel(p));
   const pick = (id: ActivityId) => {
-    if (id === 'home') go({ v: 'home' });
-    else if (id === 'reference') go({ v: 'reference', from: fromOf(screen) });
-    else if (id === 'terminal') go({ v: 'terminal', from: fromOf(screen) });
+    if (id === 'home') { setFull(false); go({ v: 'home' }); }
+    else if (id === 'reference') setSide((x) => !x);
+    else if (id === 'terminal') setFull((x) => !x);
     else if (id === 'dock') setDock((d) => !d);
     else setPanel(id);
   };
-  const activity: ActivityId | null = screen.v === 'home' || screen.v === 'chapter' ? 'home' : screen.v === 'reference' ? 'reference' : screen.v === 'terminal' ? 'terminal' : null;
-  const where = screen.v === 'home' ? 'chapters' : screen.v === 'reference' ? 'database reference' : screen.v === 'terminal' ? 'psql' : 'chapterId' in screen ? `${course.chapterMap[screen.chapterId]?.title ?? ''}${screen.v === 'lab' ? ` › ${screen.lab.title}` : ''}` : screen.v === 'chapter' ? course.chapterMap[screen.id]?.title ?? '' : screen.v === 'learn' ? screen.lesson.title : screen.v === 'play' || screen.v === 'results' ? screen.lesson.title : '';
+  const activity: ActivityId | null = full ? 'terminal' : screen.v === 'home' || screen.v === 'chapter' ? 'home' : null;
+  const where = full ? 'psql' : screen.v === 'home' ? 'chapters' : 'chapterId' in screen ? `${course.chapterMap[screen.chapterId]?.title ?? ''}${screen.v === 'lab' ? ` › ${screen.lab.title}` : ''}` : screen.v === 'chapter' ? course.chapterMap[screen.id]?.title ?? '' : screen.v === 'learn' ? screen.lesson.title : screen.v === 'play' || screen.v === 'results' ? screen.lesson.title : '';
   const play = (lesson: L) => go({ v: 'play', lesson });
   const back = (lesson: L) => go({ v: 'chapter', id: lesson.chapterId });
 
@@ -137,8 +138,19 @@ export default function Game({ course: raw }: { course: Course }) {
         {!g.profile ? (
           <Onboarding register={g.register} savedNames={g.savedNames} />
         ) : (
-          <div className={`app ide ${dock ? 'has-dock' : ''}`}>
-            <ActivityBar active={activity} dock={dock} onPick={pick} />
+          <div className={`app ide ${dock ? 'has-dock' : ''} ${side ? 'has-side' : ''}`}>
+            <ActivityBar active={activity} side={side} dock={dock} onPick={pick} />
+            {side && (
+              <aside className="side-panel" aria-label="Database reference">
+                <div className="side-head"><span>DATABASE REFERENCE</span><span className="muted small">university</span><span className="sb-spacer" /><button className="icon-btn" onClick={() => setSide(false)} aria-label="Close the database reference" title="Close">✕</button></div>
+                <div className="side-body"><DbReference compact /></div>
+              </aside>
+            )}
+            {full && (
+              <div className="term-overlay">
+                <Terminal user={g.profile.name} onBack={() => setFull(false)} />
+              </div>
+            )}
             {(screen.v === 'home' || screen.v === 'chapter') && (
               <div className="top-stack">
                 <TopBar g={g} openPanel={openPanel} onHome={() => go({ v: 'home' })} />
@@ -158,16 +170,6 @@ export default function Game({ course: raw }: { course: Course }) {
               {screen.v === 'lab' && course.chapterMap[screen.chapterId] && (
                 <m.div key={'lab' + screen.lab.key} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
                   <LabScreen g={g} chapter={course.chapterMap[screen.chapterId]} meta={screen.lab} onExit={() => go({ v: 'chapter', id: screen.chapterId })} onOpen={(lab) => go({ v: 'lab', chapterId: screen.chapterId, lab })} />
-                </m.div>
-              )}
-              {screen.v === 'reference' && (
-                <m.div key="reference" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-                  <DbReferencePage onBack={() => go(screen.from)} />
-                </m.div>
-              )}
-              {screen.v === 'terminal' && (
-                <m.div key="terminal" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
-                  <Terminal user={g.profile.name} onBack={() => go(screen.from)} />
                 </m.div>
               )}
               {screen.v === 'evaluate' && course.chapterMap[screen.chapterId] && (

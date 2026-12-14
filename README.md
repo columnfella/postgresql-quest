@@ -31,7 +31,7 @@ Six chapters. Lab exercises go Beginner → Intermediate → Advanced → Challe
   counts of each side), and the steps PostgreSQL executed (from `EXPLAIN ANALYZE`) with actual row counts, filtered
   rows and how many times a correlated subquery ran.
 - **Database reference**: an ER diagram and every table's columns, keys, foreign-key rules and sample rows, read live
-  from the catalog (activity bar, or "Schema & data" in any exercise).
+  from the catalog. It opens as a side panel next to whatever you are doing (a lesson keeps its step and answers), or from "Schema & data" in any exercise.
 - **Terminal panel**: Ctrl+` (or the activity bar / status bar) opens a VS Code-style terminal panel on any screen for
   separate commands on your own copy of the database.
 - **Learn**: hand-built lessons with editable, runnable SQL boxes and practice items graded on PostgreSQL.

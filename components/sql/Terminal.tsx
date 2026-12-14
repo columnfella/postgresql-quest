@@ -141,7 +141,7 @@ export function Terminal({ user, onBack, docked }: { user: string; onBack?: () =
   return (
     <main className={docked ? 'term-dock-body' : 'term-page'}>
       {!docked && <div className="term-top">
-        {onBack && <button className="back-btn" onClick={onBack}><ArrowLeft size={18} strokeWidth={3} /> Back</button>}
+        {onBack && <button className="back-btn" onClick={onBack}><ArrowLeft size={18} strokeWidth={3} /> Close</button>}
         <h1>psql <small>university</small></h1>
         <span className="term-tools">
           <Btn variant="secondary" onClick={() => setLines([])} title="Clear the screen (Ctrl+L)"><Eraser size={16} /> Clear</Btn>

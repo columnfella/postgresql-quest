@@ -2317,3 +2317,15 @@ code { background: var(--ide-panel-2); color: var(--ink); border-radius: 3px; }
 .term-dock { z-index: 39; }
 .terminal pre, .terminal pre.out-table { border: 0; background: none; padding: 1px 0; border-radius: 0; }
 .t-field:focus-visible, .t-field:focus { outline: none; }
+/* database reference as a side bar next to the activity bar: the page beside it keeps its state */
+.side-panel { position: fixed; left: var(--ab); top: 0; bottom: var(--sbh); width: min(560px, calc(100vw - var(--ab))); z-index: 36; display: flex; flex-direction: column; background: var(--ide-panel); border-right: 1px solid var(--line); }
+.side-head { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 8px 0 12px; border-bottom: 1px solid var(--line); flex: none; font: 600 11px var(--font-body); letter-spacing: 0.05em; }
+.side-head .icon-btn { width: 26px; height: 26px; border: 0; background: none; color: var(--muted); }
+.side-body { flex: 1; overflow: auto; padding: 12px; }
+.side-body .dbref.compact .erd-scroll { max-height: 48vh; }
+@media (min-width: 1100px) {
+  .app.ide.has-side { padding-left: calc(var(--ab) + 560px); }
+  .app.ide.has-side .lesson-foot, .app.ide.has-side .learn-foot, .app.ide.has-side .term-dock { left: calc(var(--ab) + 560px); }
+}
+/* full-screen terminal drawn over the current page (which stays mounted underneath) */
+.term-overlay { position: fixed; left: var(--ab); right: 0; top: 0; bottom: var(--sbh); z-index: 37; overflow: auto; background: var(--bg-c); }

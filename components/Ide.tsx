@@ -11,7 +11,7 @@ const Terminal = dynamic(() => import('./sql/Terminal'), { ssr: false, loading: 
 
 export type ActivityId = 'home' | 'reference' | 'terminal' | 'dock' | 'profile' | 'settings';
 
-export function ActivityBar({ active, dock, onPick }: { active: ActivityId | null; dock: boolean; onPick: (id: ActivityId) => void }) {
+export function ActivityBar({ active, side, dock, onPick }: { active: ActivityId | null; side: boolean; dock: boolean; onPick: (id: ActivityId) => void }) {
   const theme = useTheme();
   const dark = theme.shown === 'dark';
   const Item = ({ id, label, children, on }: { id: ActivityId; label: string; children: React.ReactNode; on?: boolean }) => (
@@ -20,8 +20,8 @@ export function ActivityBar({ active, dock, onPick }: { active: ActivityId | nul
   return (
     <nav className="activity-bar" aria-label="Activity bar">
       <Item id="home" label="Explorer: chapters"><FolderTree size={22} strokeWidth={1.6} /></Item>
-      <Item id="reference" label="Database reference (ER diagram, tables)"><Database size={22} strokeWidth={1.6} /></Item>
-      <Item id="terminal" label="psql terminal (full screen)"><SquareTerminal size={22} strokeWidth={1.6} /></Item>
+      <Item id="reference" label="Toggle the database reference panel (ER diagram, tables)" on={side}><Database size={22} strokeWidth={1.6} /></Item>
+      <Item id="terminal" label="psql terminal (full screen, over the current page)"><SquareTerminal size={22} strokeWidth={1.6} /></Item>
       <Item id="dock" label="Toggle terminal panel (Ctrl+`)" on={dock}><PanelBottom size={22} strokeWidth={1.6} /></Item>
       <span className="ab-spacer" />
       <button className="ab-item" onClick={() => theme.setMode(dark ? 'light' : 'dark')} aria-label={dark ? 'Light theme' : 'Dark theme'} title={dark ? 'Light theme' : 'Dark theme'}>
