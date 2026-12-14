@@ -4,7 +4,6 @@ import { Activity, ArrowLeft, BookOpen, Check, ClipboardList, Clock, GraduationC
 import { useEffect, useState } from 'react';
 import { loadChapter, loadLabs, useCourse, type Chapter, type LabMeta, type Lesson, type QuizAction } from '@/lib/course';
 import { LabList } from './sql/LabList';
-import { sfx } from '@/lib/sound';
 import type { LearnLesson } from '@/lib/learn';
 import type { Game } from '@/lib/store';
 import { learnLessons } from '@/lessons';
@@ -22,7 +21,7 @@ function LessonTile({ lesson, n, g, onPlay, delay }: { lesson: Lesson; n: number
     <m.button
       className={`tile-lesson ${prog?.done ? 'done' : ''}`}
       style={{ ['--d' as string]: d.color }}
-      onClick={() => { sfx.tap(); onPlay(); }}
+      onClick={() => { onPlay(); }}
       initial={{ opacity: 0, scale: 0.6 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ type: 'spring', stiffness: 380, damping: 18, delay }}
@@ -55,7 +54,7 @@ function LearnList({ lessons, g, onLearn, skip = [] }: { lessons: LearnLesson[];
             <li key={l.id}>
               <m.button
                 className={`learn-card ${prog?.done ? 'done' : ''}`}
-                onClick={() => { sfx.tap(); onLearn(l); }}
+                onClick={() => { onLearn(l); }}
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ type: 'spring', stiffness: 320, damping: 22, delay: Math.min(i * 0.04, 0.4) }}
@@ -181,7 +180,7 @@ export default function ChapterView({ g, chapter, onBack, onPlay, onQuick, onLea
     loadChapter(chapter.id).catch(() => { /* retried when a lesson opens */ });
     if (chapter.labs.length) loadLabs(chapter.id).catch(() => { /* retried when an exercise opens */ });
   }, [chapter.id, chapter.labs.length]);
-  const choose = (id: string) => { setPart(id); sfx.tap(); try { localStorage.setItem(tabKey, id); } catch { /* noop */ } };
+  const choose = (id: string) => { setPart(id); try { localStorage.setItem(tabKey, id); } catch { /* noop */ } };
 
   const sections = chapter.sections.filter((s) => s.part === part);
   const keys = chapter.questionKeys.filter((k) => course.questions[k].part === part);
@@ -195,10 +194,10 @@ export default function ChapterView({ g, chapter, onBack, onPlay, onQuick, onLea
         <button className="back-btn" onClick={onBack}><ArrowLeft size={18} strokeWidth={3} /> All chapters</button>
         <span className="chapter-tools">
           {chapter.concepts.length > 0 && (
-            <button className="back-btn sheet-btn" onClick={() => { sfx.tap(); setConcepts(true); }}><Lightbulb size={18} strokeWidth={3} /> Key concepts</button>
+            <button className="back-btn sheet-btn" onClick={() => { setConcepts(true); }}><Lightbulb size={18} strokeWidth={3} /> Key concepts</button>
           )}
           {(chapter.hints.length > 0 || chapter.pairs.length > 0) && (
-            <button className="back-btn sheet-btn" onClick={() => { sfx.tap(); setSheet(true); }}><BookOpen size={18} strokeWidth={3} /> Cheat sheet</button>
+            <button className="back-btn sheet-btn" onClick={() => { setSheet(true); }}><BookOpen size={18} strokeWidth={3} /> Cheat sheet</button>
           )}
         </span>
       </div>
@@ -227,10 +226,10 @@ export default function ChapterView({ g, chapter, onBack, onPlay, onQuick, onLea
             {chapter.exam && <small>Practice exam: {chapter.exam.groups.reduce((n, g2) => n + g2.count, 0)} questions{chapter.exam.minutes ? ` · ${chapter.exam.minutes} minutes` : ' · untimed'}</small>}
           </div>
           <div className="exam-card-actions">
-            {chapter.quiz && <Btn variant="secondary" onClick={() => { sfx.tap(); setCover(true); }}><ListChecks size={18} /> What&apos;s on the quiz</Btn>}
-            {chapter.quiz && chapter.quiz.steps.length > 0 && <Btn variant="blue" onClick={() => { sfx.tap(); setPlan(true); }}><ClipboardList size={18} /> Review for the quiz</Btn>}
-            {onEvaluate && <Btn variant="primary" onClick={() => { sfx.tap(); onEvaluate(); }} title="Adaptive practice across every topic, with a mastery score"><Activity size={18} /> Evaluate</Btn>}
-            {chapter.exam && onExam && <Btn variant="gold" onClick={() => { sfx.tap(); onExam(); }}><GraduationCap size={18} /> Start exam</Btn>}
+            {chapter.quiz && <Btn variant="secondary" onClick={() => { setCover(true); }}><ListChecks size={18} /> What&apos;s on the quiz</Btn>}
+            {chapter.quiz && chapter.quiz.steps.length > 0 && <Btn variant="blue" onClick={() => { setPlan(true); }}><ClipboardList size={18} /> Review for the quiz</Btn>}
+            {onEvaluate && <Btn variant="primary" onClick={() => { onEvaluate(); }} title="Adaptive practice across every topic, with a mastery score"><Activity size={18} /> Evaluate</Btn>}
+            {chapter.exam && onExam && <Btn variant="gold" onClick={() => { onExam(); }}><GraduationCap size={18} /> Start exam</Btn>}
           </div>
         </section>
       )}

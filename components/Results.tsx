@@ -4,7 +4,6 @@ import { animate, m } from 'framer-motion';
 import { Star } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useCourse, type Lesson } from '@/lib/course';
-import { sfx } from '@/lib/sound';
 import { completeDay, jobTitle, levelInfo, type Game } from '@/lib/store';
 import type { LessonResult } from './Lesson';
 import Coach from './Coach';
@@ -50,7 +49,6 @@ export default function Results({ g, lesson, r, nextId, onBack, onRetry, onNext 
   useEffect(() => {
     if (applied.current) return;
     applied.current = true;
-    sfx.complete();
     try {
       const end = Date.now() + 900;
       const frame = () => {
@@ -62,7 +60,7 @@ export default function Results({ g, lesson, r, nextId, onBack, onRetry, onNext 
     } catch { /* noop */ }
     const before = levelInfo(g.state.xp).level;
     const after = levelInfo(g.state.xp + totalXp).level;
-    if (after > before) setTimeout(() => { setLevelUp(after); sfx.unlock(); }, 2600);
+    if (after > before) setTimeout(() => { setLevelUp(after); }, 2600);
     g.update((s) => {
       const prev = s.lessons[lesson.id];
       return completeDay({

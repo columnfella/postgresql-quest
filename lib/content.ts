@@ -4,6 +4,7 @@
 // See content/README.md for the file format.
 import fs from 'fs';
 import path from 'path';
+import { ICONS } from '@/components/AssetIcons';
 import type { LabExercise, LabMeta, Chapter, Coach, Concept, Course, FinalExam, FinalSection, Diagram, DiagramNode, Exam, QuizPrep, QuizStep, Part, QuestionMeta, Difficulty, Hint, Lesson, Pair, Question, Section } from './course';
 
 const ROOT = path.join(process.cwd(), 'content');
@@ -35,7 +36,8 @@ function readJson(file: string, issues: string[]): unknown {
 const assetCache = new Map<string, boolean>();
 function asset(name: string, fallback: string, where: string, issues: string[]) {
   if (!name) return fallback;
-  if (!assetCache.has(name)) assetCache.set(name, fs.existsSync(path.join(ASSETS, name)));
+  // a name from the icon set (components/AssetIcons.tsx) or an image file in public/assets
+  if (!assetCache.has(name)) assetCache.set(name, name in ICONS || fs.existsSync(path.join(ASSETS, name)));
   if (assetCache.get(name)) return name;
   issues.push(`${where}: icon "${name}" not found in public/assets, using ${fallback}`);
   return fallback;

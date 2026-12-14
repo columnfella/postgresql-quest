@@ -5,7 +5,8 @@
 import { cleanMasteryMap, type MasteryState } from './mastery.ts';
 
 export type LessonProgress = { done: boolean; stars: number; bestAcc: number; plays: number };
-export type Settings = { sound: boolean };
+/** Per-player settings (none at the moment: sound effects were removed). Kept so saved states stay compatible. */
+export type Settings = Record<string, never>;
 export type GameState = {
   xp: number;
   gems: number;
@@ -36,7 +37,7 @@ export const initialState = (): GameState => ({
   missed: [],
   stats: { correct: 0, answered: 0, bestCombo: 0, perfect: 0, matchBest: null },
   achievements: [],
-  settings: { sound: true },
+  settings: {},
   mastery: {},
 });
 
@@ -84,7 +85,7 @@ export function hydrate(v: unknown): GameState {
       matchBest: typeof st.matchBest === 'number' && Number.isFinite(st.matchBest) && st.matchBest >= 0 ? st.matchBest : null,
     },
     achievements: strs(v.achievements, 500),
-    settings: { sound: typeof set.sound === 'boolean' ? set.sound : base.settings.sound },
+    settings: {},
     mastery: cleanMasteryMap(v.mastery),
   };
 }

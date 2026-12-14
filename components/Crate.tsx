@@ -2,7 +2,6 @@
 import confetti from '@/lib/confetti';
 import { AnimatePresence, m, useAnimationControls } from 'framer-motion';
 import { useState } from 'react';
-import { sfx } from '@/lib/sound';
 import { Asset } from './ui';
 
 export type CrateTier = 'common' | 'rare' | 'epic' | 'legendary';
@@ -64,12 +63,10 @@ export default function Crate({ tier, loot, onOpen }: { tier: CrateTier; loot: L
 
   const doOpen = async () => {
     if (open) return;
-    sfx.tap();
     await ctl.start({ rotate: [0, -6, 6, -9, 9, -4, 0], scaleX: [1, 1.08, 0.94, 1.12, 0.92, 1.15, 1], scaleY: [1, 0.92, 1.06, 0.88, 1.08, 0.85, 1], transition: { duration: 0.6 } });
     setFlash(true);
     setTimeout(() => setFlash(false), 160);
     setOpen(true);
-    sfx.chest();
     try {
       confetti({ particleCount: tier === 'legendary' ? 170 : 90, spread: 85, startVelocity: 40, origin: { y: 0.45 }, colors: [TIER_COL[tier], '#ffffff', '#34d399', '#e8b04b'], disableForReducedMotion: true });
     } catch { /* noop */ }
@@ -106,7 +103,6 @@ export default function Crate({ tier, loot, onOpen }: { tier: CrateTier; loot: L
               initial={{ y: -90, scale: 0, rotate: -25, opacity: 0 }}
               animate={{ y: 0, scale: 1, rotate: i % 2 ? 3 : -3, opacity: 1 }}
               transition={{ type: 'spring', stiffness: 340, damping: 13, delay: 0.15 + i * 0.22 }}
-              onAnimationStart={() => setTimeout(() => sfx.coin(), 150 + i * 220)}
             >
               <m.span animate={{ rotate: [0, -12, 12, 0] }} transition={{ delay: 0.5 + i * 0.22, duration: 0.5 }}>
                 <Asset name={l.icon} size={46} />

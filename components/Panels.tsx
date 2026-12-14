@@ -4,7 +4,6 @@ import { useTheme } from '@/lib/theme';
 import { useEffect, useState } from 'react';
 import { useCourse } from '@/lib/course';
 import { jobTitle, levelInfo, type Achievement, type Game } from '@/lib/store';
-import { sfx } from '@/lib/sound';
 import { AVATARS } from '@/lib/avatars';
 import { NAME_MAX, validateName } from '@/lib/username';
 import { Asset, Bar, Btn, Modal } from './ui';
@@ -25,7 +24,7 @@ export function RenamePanel({ open, onClose, g }: { open: boolean; onClose: () =
     setBusy(true);
     const r = await g.rename(name);
     setBusy(false);
-    if (r) { setServerErr(r); sfx.wrong(); } else { sfx.complete(); onClose(); }
+    if (r) { setServerErr(r); } else { onClose(); }
   };
   return (
     <Modal open={open} onClose={onClose} title="Change your username">
@@ -64,7 +63,7 @@ export function ProfilePanel({ open, onClose, g, onRename }: { open: boolean; on
       {picking && (
         <div className="avatar-grid" style={{ marginBottom: 16 }}>
           {AVATARS.map((a) => (
-            <button key={a} className={`avatar-opt ${g.profile?.avatar === a ? 'on' : ''}`} onClick={() => { g.setAvatar(a); sfx.tap(); setPicking(false); }}>
+            <button key={a} className={`avatar-opt ${g.profile?.avatar === a ? 'on' : ''}`} onClick={() => { g.setAvatar(a); setPicking(false); }}>
               <Asset name={a} size={44} />
             </button>
           ))}
@@ -126,7 +125,6 @@ export function SettingsPanel({ open, onClose, g }: { open: boolean; onClose: ()
   const s = g.state.settings;
   const [confirm, setConfirm] = useState(false);
   const theme = useTheme();
-  const set = (patch: Partial<typeof s>) => g.update((st) => ({ ...st, settings: { ...st.settings, ...patch } }));
   return (
     <Modal open={open} onClose={() => { setConfirm(false); onClose(); }} title="Settings">
       <div className="toggle-row">
@@ -137,7 +135,6 @@ export function SettingsPanel({ open, onClose, g }: { open: boolean; onClose: ()
           ))}
         </div>
       </div>
-      <Toggle on={s.sound} onChange={(v) => set({ sound: v })} label="Sound effects" desc="Chimes, buzzes and fanfares" />
       <div className="toggle-row">
         <span><b>Daily goal</b><small>XP per day</small></span>
         <div className="seg">
@@ -173,7 +170,6 @@ export function SettingsPanel({ open, onClose, g }: { open: boolean; onClose: ()
 export function BadgeToast({ badge, onDone }: { badge: Achievement | null; onDone: () => void }) {
   useEffect(() => {
     if (!badge) return;
-    sfx.unlock();
     const id = setTimeout(onDone, 3200);
     return () => clearTimeout(id);
   }, [badge, onDone]);

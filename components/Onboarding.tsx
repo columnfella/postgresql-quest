@@ -4,7 +4,6 @@ import { m } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { AVATARS } from '@/lib/avatars';
 import { useCourse } from '@/lib/course';
-import { sfx } from '@/lib/sound';
 import { NAME_MAX, validateName } from '@/lib/username';
 import { Asset, Btn } from './ui';
 
@@ -28,7 +27,6 @@ export default function Onboarding({ register, savedNames }: {
     if (busy || validateName(n)) return;
     setBusy(true);
     await register(n, avatar);
-    sfx.complete();
   };
 
   return (
@@ -71,7 +69,7 @@ export default function Onboarding({ register, savedNames }: {
           <span className="field-label">Pick an avatar</span>
           <div className="avatar-grid" role="radiogroup" aria-label="Avatar">
             {AVATARS.map((a) => (
-              <button type="button" key={a} role="radio" aria-checked={avatar === a} className={`avatar-opt ${avatar === a ? 'on' : ''}`} onClick={() => { setAvatar(a); sfx.tap(); }}>
+              <button type="button" key={a} role="radio" aria-checked={avatar === a} className={`avatar-opt ${avatar === a ? 'on' : ''}`} onClick={() => { setAvatar(a); }}>
                 <Asset name={a} size={48} alt={a.replace(/_3d\.png$/, '').replace(/_/g, ' ')} />
               </button>
             ))}

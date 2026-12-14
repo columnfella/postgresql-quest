@@ -4,7 +4,6 @@ import { m } from 'framer-motion';
 import { Timer, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { shuffle, useCourse, type Lesson } from '@/lib/course';
-import { sfx } from '@/lib/sound';
 import type { Game } from '@/lib/store';
 import type { LessonResult } from './Lesson';
 import { Asset, Bar, Rich } from './ui';
@@ -37,7 +36,6 @@ export default function Match({ g, lesson, onExit, onFinish }: { g: G; lesson: L
   useEffect(() => {
     if (pickL === null || pickR === null) return;
     if (pickL === pickR) {
-      sfx.match();
       const nd = new Set(done).add(pickL);
       setDone(nd);
       const c = combo + 1;
@@ -54,7 +52,6 @@ export default function Match({ g, lesson, onExit, onFinish }: { g: G; lesson: L
         setTimeout(() => onFinish({ xp, correctFirst: pairs.length - Math.min(mistakes, pairs.length), total: pairs.length, bestCombo: Math.max(best, c), ms, mistakes, kind: 'match' }), 650);
       }
     } else {
-      sfx.wrong();
       setBad(pickR);
       setMistakes((m) => m + 1);
       setCombo(0);
@@ -90,7 +87,7 @@ export default function Match({ g, lesson, onExit, onFinish }: { g: G; lesson: L
                 key={'l' + p.i}
                 className={`tile ${done.has(p.i) ? 'gone' : ''} ${pickL === p.i ? 'sel' : ''}`}
                 disabled={done.has(p.i)}
-                onClick={() => { sfx.tap(); setPickL(p.i); }}
+                onClick={() => { setPickL(p.i); }}
                 animate={done.has(p.i) ? { scale: [1, 1.08, 0.96], opacity: 0.35 } : { scale: 1, opacity: 1 }}
               >
                 {p.name}

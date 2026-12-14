@@ -4,7 +4,6 @@ import { Calculator, CalendarDays, GraduationCap, Moon, Settings, Star, Sun, Squ
 import { useCourse, type Chapter } from '@/lib/course';
 import { learnLessons } from '@/lessons';
 import { labProgress, progressFrom } from '@/lib/progress';
-import { sfx } from '@/lib/sound';
 import { useTheme } from '@/lib/theme';
 import { levelInfo, type Game } from '@/lib/store';
 import type { PanelId } from './Game';
@@ -19,7 +18,7 @@ export function TopBar({ g, openPanel, onHome }: { g: Game; openPanel: (p: Panel
   return (
     <header className="topbar">
       <div className="topbar-left">
-        <button className="me-chip" onClick={() => { sfx.tap(); openPanel('profile'); }} title="Profile & badges">
+        <button className="me-chip" onClick={() => { openPanel('profile'); }} title="Profile & badges">
           <span className="me-avatar">
             <Asset name={g.profile?.avatar ?? course.mascot} size={36} />
             <span className="lv-badge">{lv.level}</span>
@@ -33,7 +32,7 @@ export function TopBar({ g, openPanel, onHome }: { g: Game; openPanel: (p: Panel
         <button className="brand" onClick={onHome} title="All chapters">{course.title}</button>
       </div>
       <div className="stats">
-        <button className="icon-btn term-btn" onClick={() => { sfx.tap(); openPanel('terminal'); }} aria-label="psql terminal" title="psql terminal">
+        <button className="icon-btn term-btn" onClick={() => { openPanel('terminal'); }} aria-label="psql terminal" title="psql terminal">
           <SquareTerminal size={20} />
         </button>
         <span className="stat" title={`${s.streak}-day streak`}>
@@ -49,7 +48,7 @@ export function TopBar({ g, openPanel, onHome }: { g: Game; openPanel: (p: Panel
             <Calculator size={20} />
           </button>
         )}
-        <button className="icon-btn theme-btn" onClick={() => { sfx.tap(); theme.setMode(dark ? 'light' : 'dark'); }} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'}>
+        <button className="icon-btn theme-btn" onClick={() => { theme.setMode(dark ? 'light' : 'dark'); }} aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'} title={dark ? 'Light mode' : 'Dark mode'}>
           {dark ? <Sun size={20} /> : <Moon size={20} />}
         </button>
         <button className="icon-btn" onClick={() => openPanel('settings')} aria-label="Settings" title="Settings">
@@ -72,7 +71,7 @@ function ChapterCard({ ch, i, g, onOpen }: { ch: Chapter; i: number; g: Game; on
     <m.button
       className="ch-card"
       style={{ ['--c' as string]: ch.color }}
-      onClick={() => { sfx.tap(); onOpen(); }}
+      onClick={() => { onOpen(); }}
       initial={{ opacity: 0, y: 40, rotate: -3 }}
       animate={{ opacity: 1, y: 0, rotate: 0 }}
       transition={{ type: 'spring', stiffness: 300, damping: 18, delay: i * 0.06 }}
@@ -125,7 +124,7 @@ export default function Home({ g, onOpen, openPanel, onFinal }: { g: Game; onOpe
               {course.finalExam.when && <small><CalendarDays size={13} style={{ verticalAlign: -2 }} /> {course.finalExam.when}</small>}
             </div>
             <div className="exam-card-actions">
-              <Btn variant="primary" onClick={() => { sfx.tap(); onFinal(); }}><GraduationCap size={18} /> Start final exam</Btn>
+              <Btn variant="primary" onClick={() => { onFinal(); }}><GraduationCap size={18} /> Start final exam</Btn>
             </div>
           </section>
         )}
@@ -135,11 +134,11 @@ export default function Home({ g, onOpen, openPanel, onFinal }: { g: Game; onOpe
         {course.chapters.length === 0 && <p className="lb-empty">No chapters yet. Add JSON files to content/chapters/.</p>}
       </div>
       <aside className="side">
-        <button className="card term-card" onClick={() => { sfx.tap(); openPanel('terminal'); }}>
+        <button className="card term-card" onClick={() => { openPanel('terminal'); }}>
           <span className="term-card-screen" aria-hidden>
-            <span>university=# \dt</span>
-            <span>university=# SELECT count(*) FROM enroll;</span>
-            <span className="cursor">university=# </span>
+            <span><i>university=#</i> \dt</span>
+            <span><i>university=#</i> SELECT count(*) FROM enroll;</span>
+            <span className="cursor"><i>university=#</i> </span>
           </span>
           <b>Open the psql terminal</b>
           <small>Real PostgreSQL in your browser, loaded with the class university database. No autocomplete.</small>

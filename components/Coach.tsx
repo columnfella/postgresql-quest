@@ -2,7 +2,6 @@
 import { AnimatePresence, m } from 'framer-motion';
 import { useEffect, useRef, useState } from 'react';
 import { useCourse, type Coach as CoachT } from '@/lib/course';
-import { sfx } from '@/lib/sound';
 import { Asset } from './ui';
 
 const SHOW_MS = 3600;
@@ -65,7 +64,6 @@ export default function Coach({ trigger, placement = 'lesson' }: { trigger: numb
     const bar = placement === 'lesson' ? document.querySelector('.lesson-foot') : null;
     setBottom(bar ? Math.max(0, bar.getBoundingClientRect().height - 46) : undefined);
     setLine(coach.lines[i]);
-    sfx.coin();
     const id = setTimeout(() => setLine(null), SHOW_MS);
     return () => clearTimeout(id);
   }, [trigger, coach, placement]);

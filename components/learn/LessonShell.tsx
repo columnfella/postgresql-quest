@@ -7,7 +7,6 @@ import { ArrowLeft, ArrowRight, Calculator, Check, RotateCcw, Star, X } from 'lu
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Chapter } from '@/lib/course';
 import { learnReward, starsFor, type LearnLesson, type LessonContent } from '@/lib/learn';
-import { sfx } from '@/lib/sound';
 import { completeDay, jobTitle, levelInfo, type Game } from '@/lib/store';
 import { chapterProgress } from '../Home';
 import { Asset, Bar, Btn } from '../ui';
@@ -98,7 +97,6 @@ export function LessonShell({ g, chapter, lesson, lessons, content, onExit, onOp
       });
     });
     setOutcome({ ...reward, stars, firstTry, total, levelUp: after > before ? after : null });
-    sfx.complete();
     if (!reward.repeat) {
       try { confetti({ particleCount: 90, spread: 80, origin: { y: 0.35 }, disableForReducedMotion: true }); } catch { /* noop */ }
     }
@@ -107,7 +105,6 @@ export function LessonShell({ g, chapter, lesson, lessons, content, onExit, onOp
 
   const retake = () => { setResults({}); setOutcome(null); goTo(stages.indexOf('practice')); };
   const forward = () => {
-    sfx.tap();
     if (stage === 'practice' || (stage === 'formula' && !content.checks.length)) finish();
     else goTo(at + 1);
   };

@@ -9,7 +9,6 @@ import { labKey, loadLabs, useCourse, type Chapter, type LabExercise, type LabMe
 import { onRestart, pg, type SchemaTable } from '@/lib/pg/client';
 import type { ResultSet, Verdict } from '@/lib/pg/grade';
 import type { Block } from '@/lib/pg/run';
-import { sfx } from '@/lib/sound';
 import type { Game } from '@/lib/store';
 import { Btn } from '../ui';
 import { DiffPill } from './LabList';
@@ -92,7 +91,6 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
       const v = await pg.grade(ref, sql);
       setVerdict(v);
       if (v.ok) {
-        sfx.complete();
         confetti({ particleCount: 90, spread: 70, origin: { y: 0.7 } });
         const stars = starsFor(n, hintsShown + (reveal ? 3 : 0));
         const xp = course.diff(ex.difficulty).xp * 2;
@@ -109,7 +107,6 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
           };
         });
       } else {
-        sfx.wrong();
         g.update((s) => {
           const prev = s.lessons[key];
           return { ...s, lessons: { ...s.lessons, [key]: { done: prev?.done ?? false, stars: prev?.stars ?? 0, bestAcc: prev?.bestAcc ?? 0, plays: (prev?.plays ?? 0) + 1 } } };
@@ -176,7 +173,7 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
                 <div className="lab-hints">
                   {ex.hints.slice(0, hintsShown).map((h, i) => <div key={i} className="hint-card"><b>Hint {i + 1}</b><Prose text={h} /></div>)}
                   {hintsShown < ex.hints.length && (
-                    <Btn variant="secondary" onClick={() => { sfx.tap(); setHintsShown((n) => n + 1); }}><Lightbulb size={16} /> Show hint {hintsShown + 1}/{ex.hints.length}{!solved ? ' (lowers stars)' : ''}</Btn>
+                    <Btn variant="secondary" onClick={() => { setHintsShown((n) => n + 1); }}><Lightbulb size={16} /> Show hint {hintsShown + 1}/{ex.hints.length}{!solved ? ' (lowers stars)' : ''}</Btn>
                   )}
                 </div>
               )}

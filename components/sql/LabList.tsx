@@ -3,7 +3,6 @@
 import { CheckCircle2, Circle, CircleDot } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { labKey, useCourse, type Chapter, type LabMeta } from '@/lib/course';
-import { sfx } from '@/lib/sound';
 import type { Game } from '@/lib/store';
 
 export function DiffPill({ k }: { k: string }) {
@@ -50,11 +49,11 @@ export function LabList({ chapter, g, onOpen }: { chapter: Chapter; g: Game; onO
                   const p = solved(l);
                   n++;
                   return (
-                    <tr key={l.id} className={p?.done ? 'done' : ''} onClick={() => { sfx.tap(); onOpen(l); }}>
+                    <tr key={l.id} className={p?.done ? 'done' : ''} onClick={() => { onOpen(l); }}>
                       <td className="lab-st" aria-label={p?.done ? 'Solved' : p?.plays ? 'Attempted' : 'Not started'}>
                         {p?.done ? <CheckCircle2 size={18} /> : p?.plays ? <CircleDot size={18} /> : <Circle size={18} />}
                       </td>
-                      <td className="lab-title"><button onClick={(e) => { e.stopPropagation(); sfx.tap(); onOpen(l); }}>{chapter.labs.indexOf(l) + 1}. {l.title}</button></td>
+                      <td className="lab-title"><button onClick={(e) => { e.stopPropagation(); onOpen(l); }}>{chapter.labs.indexOf(l) + 1}. {l.title}</button></td>
                       <td className="lab-stars" aria-label={`${p?.stars ?? 0} of 3 stars`}>{'★'.repeat(p?.stars ?? 0)}<span>{'★'.repeat(3 - (p?.stars ?? 0))}</span></td>
                       <td className="lab-diff"><DiffPill k={l.difficulty} /></td>
                     </tr>

@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState } from 'react';
 import { learnLessons } from '@/lessons';
 import type { LearnLesson } from '@/lib/learn';
 import { CourseProvider, shuffle, useChapterQuestions, useCourseIndex, type Course, type LabMeta, type Lesson as L } from '@/lib/course';
-import { setSoundEnabled } from '@/lib/sound';
 import { useGame } from '@/lib/store';
 import ChapterView from './Chapter';
 import EvaluateLoader from './Evaluate';
@@ -73,7 +72,6 @@ export default function Game({ course: raw }: { course: Course }) {
   const toggleCalc = useCallback(() => setPanel((p) => (p === 'calc' ? null : 'calc')), []);
   const closeCalc = useCallback(() => setPanel((p) => (p === 'calc' ? null : p)), []);
 
-  useEffect(() => setSoundEnabled(g.state.settings.sound), [g.state.settings.sound]);
   useEffect(() => { if (!g.profile) setScreen({ v: 'home' }); }, [g.profile]);
 
   // the calculator belongs to the screen it was opened on: leaving that screen (quitting or finishing a

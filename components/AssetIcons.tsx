@@ -6,7 +6,7 @@ import {
   Award, Banknote, Bird, BookOpen, Bot, Brain, Calculator, Cat, CircleDollarSign, Coins, Crown, Egg, Fish, Flame, Gem,
   Ghost, Glasses, GraduationCap, HeartCrack, Hourglass, Landmark, Lightbulb, Lock, Medal, Orbit, Panda, PartyPopper,
   PawPrint, PiggyBank, Rabbit, Rocket, Sparkles, Sprout, Squirrel, Star, Target, TrendingDown, TrendingUp, Trophy,
-  Turtle, Activity, Zap, ThumbsUp, CircleAlert, MessageCircleQuestion, Coffee, type LucideIcon,
+  Turtle, Activity, Zap, Layers, Sigma, SquareFunction, TableProperties, SquareTerminal, Database, Workflow, ThumbsUp, CircleAlert, MessageCircleQuestion, Coffee, type LucideIcon,
 } from 'lucide-react';
 
 export type Tone = 'green' | 'red' | 'gold' | 'blue' | 'purple' | 'cyan' | 'orange' | 'pink' | 'slate';
@@ -44,6 +44,14 @@ export const ICONS: Record<string, IconDef> = {
   'graduation_cap_3d.png': { icon: GraduationCap, tone: 'blue' },
   'brain_3d.png': { icon: Brain, tone: 'purple' },
   'seedling_3d.png': { icon: Sprout, tone: 'green' },
+  // database chapters and tools: same tile system as every other icon, so they line up everywhere
+  'db_cylinder.svg': { icon: Database, tone: 'blue' },
+  'db_terminal.svg': { icon: SquareTerminal, tone: 'green' },
+  'db_nested.svg': { icon: Layers, tone: 'blue' },
+  'db_sigma.svg': { icon: Sigma, tone: 'green' },
+  'db_function.svg': { icon: SquareFunction, tone: 'purple' },
+  'db_trigger.svg': { icon: Workflow, tone: 'orange' },
+  'db_normal.svg': { icon: TableProperties, tone: 'red' },
   // avatars: round tokens, one colour each
   'pig_face_3d.png': { icon: PiggyBank, tone: 'pink', avatar: true },
   'fox_3d.png': { icon: Squirrel, tone: 'orange', avatar: true },

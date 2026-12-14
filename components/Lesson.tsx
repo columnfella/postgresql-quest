@@ -5,7 +5,6 @@ import { BookOpen, Calculator, ChevronDown, Lightbulb, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { shuffle, useCourse, type Lesson as L, type Question } from '@/lib/course';
 import { canShuffleChoices } from '@/lib/choices';
-import { sfx } from '@/lib/sound';
 import { HINT_COST, type Game } from '@/lib/store';
 import Coach from './Coach';
 import { Asset, Bar, Btn, Modal, QText, Rich, SheetLines } from './ui';
@@ -79,12 +78,10 @@ export default function Lesson({ g, lesson, questions, onExit, onFinish, openCal
       setSolved((s) => new Set(s).add(qid));
       if (c % 3 === 0) setCoachTick((t) => t + 1);
       if (c > 0 && c % 5 === 0) {
-        sfx.combo();
         setComboFlash(c);
         setTimeout(() => setComboFlash(null), 1400);
         burst(null, true);
       } else {
-        sfx.correct();
         burst(checkRef.current);
       }
       g.update((s) => ({
@@ -93,7 +90,6 @@ export default function Lesson({ g, lesson, questions, onExit, onFinish, openCal
         stats: { ...s.stats, correct: s.stats.correct + 1, answered: s.stats.answered + 1, bestCombo: Math.max(s.stats.bestCombo, c) },
       }));
     } else {
-      sfx.wrong();
       setCombo(0);
       setStatus('wrong');
       setGain(0);
@@ -128,7 +124,7 @@ export default function Lesson({ g, lesson, questions, onExit, onFinish, openCal
       const tag = (e.target as HTMLElement)?.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA') return;
       const n = parseInt(e.key, 10);
-      if (status === 'idle' && n >= 1 && n <= order.length) { setSel(order[n - 1]); sfx.tap(); }
+      if (status === 'idle' && n >= 1 && n <= order.length) { setSel(order[n - 1]); }
       if (e.key === 'Enter' && !e.repeat) {
         if (tag === 'BUTTON') return; // the focused button's own click handles it
         e.preventDefault();
@@ -145,7 +141,6 @@ export default function Lesson({ g, lesson, questions, onExit, onFinish, openCal
     g.update((s) => ({ ...s, gems: s.gems - HINT_COST }));
     setHinted((h) => new Set(h).add(qid));
     setHintOpen(true);
-    sfx.unlock();
   };
 
   return (
@@ -189,7 +184,7 @@ export default function Lesson({ g, lesson, questions, onExit, onFinish, openCal
                     key={i}
                     className={`opt ${state}`}
                     disabled={status !== 'idle'}
-                    onClick={() => { setSel(i); sfx.tap(); }}
+                    onClick={() => { setSel(i); }}
                     animate={state === 'bad' ? { x: [0, -10, 10, -6, 6, 0] } : state === 'right' && status === 'correct' ? { scale: [1, 1.04, 1] } : {}}
                     transition={{ duration: 0.4 }}
                   >
