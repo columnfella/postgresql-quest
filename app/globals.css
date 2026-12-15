@@ -2381,3 +2381,10 @@ code { background: var(--ide-panel-2); color: var(--ink); border-radius: 3px; }
 .tb-chip.in { border-style: solid; border-color: var(--cyan); color: var(--ink); background: var(--cyan-soft, transparent); }
 .tb-chip.key { border-style: solid; border-color: var(--cyan); background: var(--cyan); color: #fff; text-decoration: underline; text-underline-offset: 3px; }
 .tb-chip:disabled { cursor: default; }
+.nf-scroll { overflow-x: auto; margin-top: 10px; }
+.nf-row { display: flex; gap: 18px; align-items: flex-start; }
+.nf-table { border-collapse: collapse; font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 12px; }
+.nf-table th, .nf-table td { border: 1px solid var(--line-2, var(--line)); padding: 5px 10px; text-align: left; vertical-align: top; color: var(--ink); }
+.nf-table th { background: var(--card-2, var(--card)); font-weight: 700; }
+.nf-table td.nf-group { background: color-mix(in srgb, var(--orange) 10%, transparent); }
+.nf-table td.nf-group div + div { border-top: 1px dashed var(--line); margin-top: 3px; padding-top: 3px; }

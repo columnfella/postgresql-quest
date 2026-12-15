@@ -28,7 +28,8 @@ const registry: Record<string, LearnMeta[]> = {
   ],
   '05-normalization': [
     { slug: 'functional-dependencies', title: 'Functional dependencies and anomalies', summary: 'Read the Summer 2023 final\'s dependency diagram: full, partial and transitive arrows.', minutes: 8, icon: 'db_normal.svg', load: () => import('./sql/05a-fds') },
-    { slug: 'normal-forms', title: '1NF to BCNF, 4NF and lossless joins', summary: 'Normalize the exam table step by step, with a diagram for every table.', minutes: 10, icon: 'db_normal.svg', load: () => import('./sql/05b-normal-forms') },
+    { slug: 'normal-forms', title: 'All the levels: UNF → 1NF → 2NF → 3NF', summary: 'Repeating groups, partial and transitive dependencies on five mixed examples, from the Summer 2023 final to pizza orders.', minutes: 12, icon: 'db_normal.svg', load: () => import('./sql/05b-normal-forms') },
+    { slug: 'bcnf-4nf', title: 'BCNF and 4NF', summary: 'Arrows into the key, the dependency-preservation trade-off, and multivalued facts.', minutes: 10, icon: 'db_normal.svg', load: () => import('./sql/05c-bcnf-4nf') },
   ],
 };
 

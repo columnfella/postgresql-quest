@@ -26,6 +26,7 @@ export function DepDiagram({ attrs, pk, deps, kinds = false, name, numbered = fa
   const LV = 18;
   const H = bottom + (deps.length ? LV * deps.length + 12 : 8);
   const lineW = 1.4;
+  const W = total + PAD * 2 + (kinds ? 96 : 0);
   const arrow = (x: number, y: number, up: boolean, color: string) => (
     <path d={up ? `M${x - 4},${y + 7} L${x},${y} L${x + 4},${y + 7} Z` : `M${x - 4},${y - 7} L${x},${y} L${x + 4},${y - 7} Z`} fill={color} />
   );
@@ -34,7 +35,7 @@ export function DepDiagram({ attrs, pk, deps, kinds = false, name, numbered = fa
     <figure className="dep-diagram">
       {name && <figcaption>{name}</figcaption>}
       <div className="dep-scroll">
-        <svg viewBox={`${-PAD} 0 ${total + PAD * 2 + (kinds ? 90 : 0)} ${H}`} width={total + PAD * 2 + (kinds ? 90 : 0)} height={H} role="img"
+        <svg viewBox={`${-PAD} 0 ${W} ${H}`} width={W} height={H} style={{ width: W, height: H, maxWidth: 'none' }} role="img"
           aria-label={`Dependency diagram of ${name ?? 'the table'}: key ${pk.join(', ')}; ${deps.map((d) => `${d.from.join(', ')} determines ${d.to.join(', ')}`).join('; ')}`}>
           {hasTop && (
             <g stroke={ink} strokeWidth={lineW} fill="none">
@@ -77,7 +78,7 @@ export function DepDiagram({ attrs, pk, deps, kinds = false, name, numbered = fa
                     <text x={x1 - 9} y={y + 3.5} textAnchor="middle" className="dep-num">{i + 1}</text>
                   </g>
                 )}
-                {kinds && <text x={total + 6} y={y + 4} className="dep-kind" fill={color}>{KIND_SHORT[k]}</text>}
+                {kinds && <text x={x2 + 8} y={y + 4} className="dep-kind" fill={color}>{KIND_SHORT[k]}</text>}
               </g>
             );
           })}
