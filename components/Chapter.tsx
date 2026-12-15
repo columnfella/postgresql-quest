@@ -148,7 +148,7 @@ export default function ChapterView({ g, chapter, onBack, onPlay, onQuick, onLea
   const parts = [
     ...(learn.length ? [{ id: LEARN, label: 'Learn', tagline: 'Interactive lessons', icon: 'graduation_cap_3d.png' }] : []),
     ...exerciseParts,
-    ...(chapter.labs.length ? [{ id: LAB, label: 'SQL Lab', tagline: 'Write real PostgreSQL', icon: 'db_terminal.svg' }] : []),
+    ...(chapter.labs.length ? [chapter.labs.every((l) => l.kind === 'norm') ? { id: LAB, label: 'Diagram Lab', tagline: 'Dependency diagrams, exam style', icon: 'db_normal.svg' } : { id: LAB, label: 'SQL Lab', tagline: 'Write real PostgreSQL', icon: 'db_terminal.svg' }] : []),
   ];
   const tabKey = `quest-tab-${chapter.id}`;
   const [part, setPart] = useState(parts[0]?.id ?? '');

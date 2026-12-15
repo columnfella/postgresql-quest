@@ -1,6 +1,7 @@
 // Course types shared by the server loader (lib/content.ts) and the client.
 // The loader turns the JSON files in /content into one `Course` object; nothing here is course-specific.
 'use client';
+import type { NormSpec } from './norm';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 export type Difficulty = { label: string; xp: number; color: string };
@@ -67,7 +68,7 @@ export type Lesson = {
 export type Section = { id: string; name: string; blurb: string; part: string; lessons: Lesson[] };
 
 /** A LeetCode-style SQL exercise (chapter JSON → "labs"). Graded by comparing results on real PostgreSQL. */
-export type LabMeta = { key: string; id: string; chapterId: string; title: string; section: string; difficulty: string };
+export type LabMeta = { key: string; id: string; chapterId: string; title: string; section: string; difficulty: string; kind?: 'norm' };
 export type LabExercise = LabMeta & {
   prompt: string; // **bold**, `code` and ``` blocks
   tables: string[]; // tables shown in the schema panel
@@ -79,6 +80,7 @@ export type LabExercise = LabMeta & {
   starter: string;
   hints: string[];
   explanation: string;
+  norm?: NormSpec; // dependency-diagram exercise (no SQL): see lib/norm.ts
 };
 /** Progress id of a lab in GameState.lessons. */
 export const labKey = (chapterId: string, id: string) => `lab:${chapterId}/${id}`;

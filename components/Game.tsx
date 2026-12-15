@@ -20,6 +20,7 @@ import { Asset } from './ui';
 import { ActivityBar, StatusBar, TerminalDock, type ActivityId } from './Ide';
 
 // the SQL screens load PostgreSQL (WebAssembly) only when opened, keeping the home page light
+const NormLab = dynamic(() => import('./sql/NormLab'), { ssr: false, loading: () => <div className="onboard"><span className="spinner" aria-label="Loading exercise" /></div> });
 const LabScreen = dynamic(() => import('./sql/LabScreen'), { ssr: false, loading: () => <div className="onboard"><span className="spinner" aria-label="Loading exercise" /></div> });
 const DbReference = dynamic(() => import('./sql/DbReference').then((x) => x.DbReference), { ssr: false, loading: () => <p className="out-empty"><span className="spinner small" /> Loading the reference…</p> });
 const Terminal = dynamic(() => import('./sql/Terminal'), { ssr: false, loading: () => <div className="onboard"><span className="spinner" aria-label="Loading terminal" /></div> });
@@ -168,7 +169,9 @@ export default function Game({ course: raw }: { course: Course }) {
               )}
               {screen.v === 'lab' && course.chapterMap[screen.chapterId] && (
                 <m.div key={'lab' + screen.lab.key} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
-                  <LabScreen g={g} chapter={course.chapterMap[screen.chapterId]} meta={screen.lab} onExit={() => go({ v: 'chapter', id: screen.chapterId })} onOpen={(lab) => go({ v: 'lab', chapterId: screen.chapterId, lab })} />
+                  {screen.lab.kind === 'norm'
+                    ? <NormLab g={g} chapter={course.chapterMap[screen.chapterId]} meta={screen.lab} onExit={() => go({ v: 'chapter', id: screen.chapterId })} onOpen={(lab) => go({ v: 'lab', chapterId: screen.chapterId, lab })} />
+                    : <LabScreen g={g} chapter={course.chapterMap[screen.chapterId]} meta={screen.lab} onExit={() => go({ v: 'chapter', id: screen.chapterId })} onOpen={(lab) => go({ v: 'lab', chapterId: screen.chapterId, lab })} />}
                 </m.div>
               )}
               {screen.v === 'evaluate' && course.chapterMap[screen.chapterId] && (

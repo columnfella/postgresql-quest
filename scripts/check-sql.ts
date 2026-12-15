@@ -10,6 +10,7 @@ import path from 'node:path';
 import { compare, grade, outcome, type Gradable } from '../lib/pg/grade.ts';
 import { runScript, type Db } from '../lib/pg/run.ts';
 import { splitSql } from '../lib/pg/split.ts';
+import { allDeps, closure, decomposition, normalForm, type NormSpec } from '../lib/norm.ts';
 import { visualize } from '../lib/pg/visualize.ts';
 
 const root = path.join(import.meta.dirname, '..');
@@ -78,6 +79,20 @@ for (const file of fs.readdirSync(dir).filter((f) => f.endsWith('.json') && f.in
   for (const l of ch.labs ?? []) {
     labs++;
     const before = failures;
+    if (l.norm) {
+      // dependency-diagram exercise: every attribute must exist and every asked decomposition must be lossless-shaped
+      const s = l.norm as NormSpec;
+      const names = new Set(s.attrs);
+      if (![...s.pk, ...s.deps.flatMap((x) => [...x.from, ...x.to])].every((a) => names.has(a))) fail(`${l.id}: unknown attribute in norm`);
+      for (const t of s.tasks.filter((x): x is '2nf' | '3nf' | 'bcnf' => ['2nf', '3nf', 'bcnf'].includes(x))) {
+        const rels = decomposition(s, t);
+        const covered = new Set(rels.flatMap((r) => r.attrs));
+        if (s.attrs.some((a) => !covered.has(a))) fail(`${l.id}: ${t} loses attributes`);
+        if (!rels.some((r) => s.pk.every((a) => closure(r.pk, allDeps(s)).includes(a)))) fail(`${l.id}: ${t} has no table holding the original key`);
+      }
+      if (failures === before) console.log(`  ✓ ${l.id} (diagram, ${normalForm(s)})`);
+      continue;
+    }
     const ex: Gradable = { setup: text(l.setup), solution: text(l.solution), check: text(l.check), ordered: l.ordered === true };
     const exp = await withDb((db) => outcome(db, ex, ex.solution));
     if (exp.error || exp.checkError || !exp.result) { fail(`${l.id}: reference solution failed: ${exp.error ?? exp.checkError ?? 'no result'}`); continue; }

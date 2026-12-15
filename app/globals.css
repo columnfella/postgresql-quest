@@ -2334,3 +2334,50 @@ code { background: var(--ide-panel-2); color: var(--ink); border-radius: 3px; }
 .erd-zoom .link-btn { padding: 2px 6px; font-size: 12.5px; }
 .erd-fk path { stroke-linejoin: round; }
 .erd-scroll { scrollbar-gutter: stable; overflow: auto; }
+
+/* ---------- Normalization: dependency diagrams (Diagram Lab + lessons) ---------- */
+.dep-diagram { margin: 12px 0; }
+.dep-diagram figcaption { font-family: var(--display); font-weight: 700; font-size: 13px; margin-bottom: 4px; color: var(--ink); }
+.dep-scroll { overflow-x: auto; padding-bottom: 4px; }
+.dep-scroll svg { display: block; max-width: none; }
+.dep-box { fill: var(--card); stroke: var(--ink); stroke-width: 1.3; }
+.dep-box.key { fill: var(--card-2, var(--card)); }
+.dep-txt { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 12px; fill: var(--ink); }
+.dep-num { font-size: 10px; font-weight: 700; fill: #fff; font-family: var(--num); }
+.dep-kind { font-size: 11px; font-weight: 700; font-family: var(--num); }
+.dep-legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--muted); }
+.dep-legend i { display: inline-block; width: 18px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+.dep-rels { display: flex; flex-wrap: wrap; gap: 4px 28px; }
+.norm-lab { display: flex; flex-direction: column; gap: 14px; }
+.norm-lab .card { padding: 18px 20px; }
+.norm-problem h1 { font-size: 20px; margin: 0 0 8px; }
+.norm-task h2 { font-size: 16px; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+.norm-task.solved { border-color: color-mix(in srgb, var(--green) 45%, var(--line)); }
+.norm-letter { font-family: var(--display); color: var(--muted); }
+.ok-ico { color: var(--green); }
+.norm-fds { margin: 10px 0; padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-2, var(--card)); }
+.norm-fds ul { margin: 6px 0 0; padding-left: 18px; }
+.norm-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 10px; }
+.norm-ok { color: var(--green-ink, var(--green)); font-weight: 600; margin: 10px 0 4px; }
+.norm-bad { color: var(--red-ink, var(--red)); font-weight: 600; margin: 8px 0 0; }
+.seg-pick { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg-pick button { border: 0; border-right: 1px solid var(--line); background: var(--card-2, var(--card)); color: var(--ink); padding: 8px 16px; font-weight: 700; min-height: 38px; cursor: pointer; }
+.seg-pick button:last-child { border-right: 0; }
+.seg-pick button.on.ok { background: var(--green); color: #fff; }
+.seg-pick button.on.bad { background: var(--red); color: #fff; }
+.tb { display: flex; flex-direction: column; gap: 10px; margin-top: 6px; }
+.tb-table { border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--card-2, var(--card)); }
+.tb-table.ok { border-color: var(--green); }
+.tb-table.bad { border-color: var(--red); }
+.tb-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.tb-name { width: 150px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); color: var(--ink); font-family: ui-monospace, Consolas, monospace; font-size: 13px; text-transform: uppercase; }
+.tb-preview { flex: 1; font-size: 13px; color: var(--ink); background: none; }
+.tb-preview u { text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.tb-mark { font-weight: 800; }
+.tb-table.ok .tb-mark { color: var(--green); }
+.tb-table.bad .tb-mark { color: var(--red); }
+.tb-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tb-chip { display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px; border: 1px dashed var(--line-2, var(--line)); background: transparent; color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 12px; cursor: pointer; }
+.tb-chip.in { border-style: solid; border-color: var(--cyan); color: var(--ink); background: var(--cyan-soft, transparent); }
+.tb-chip.key { border-style: solid; border-color: var(--cyan); background: var(--cyan); color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.tb-chip:disabled { cursor: default; }

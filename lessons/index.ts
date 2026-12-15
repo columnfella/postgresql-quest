@@ -27,8 +27,8 @@ const registry: Record<string, LearnMeta[]> = {
     { slug: 'integrity-constraints', title: 'Integrity constraints vs triggers', summary: 'Watt ch. 9: entity and referential integrity, FK rules, enterprise constraints.', minutes: 8, icon: 'db_trigger.svg', load: () => import('./sql/04c-integrity') },
   ],
   '05-normalization': [
-    { slug: 'functional-dependencies', title: 'Functional dependencies and anomalies', summary: 'Test FDs with SQL on the textbook grade report built from our data.', minutes: 8, icon: 'db_normal.svg', load: () => import('./sql/05a-fds') },
-    { slug: 'normal-forms', title: '1NF to BCNF, 4NF and lossless joins', summary: 'Climb the ladder, then prove a split lossless or lossy with EXCEPT.', minutes: 10, icon: 'db_normal.svg', load: () => import('./sql/05b-normal-forms') },
+    { slug: 'functional-dependencies', title: 'Functional dependencies and anomalies', summary: 'Read the Summer 2023 final\'s dependency diagram: full, partial and transitive arrows.', minutes: 8, icon: 'db_normal.svg', load: () => import('./sql/05a-fds') },
+    { slug: 'normal-forms', title: '1NF to BCNF, 4NF and lossless joins', summary: 'Normalize the exam table step by step, with a diagram for every table.', minutes: 10, icon: 'db_normal.svg', load: () => import('./sql/05b-normal-forms') },
   ],
 };
 

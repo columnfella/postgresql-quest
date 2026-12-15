@@ -22,8 +22,17 @@ export function LabList({ chapter, g, onOpen }: { chapter: Chapter; g: Game; onO
   return (
     <section className="sec lab-list">
       <div className="sec-head">
-        <h2>SQL Lab</h2>
-        <p>Write real PostgreSQL against the class university database. Your result set is compared with the expected one, row by row. {done}/{chapter.labs.length} solved.</p>
+        {chapter.labs.every((l) => l.kind === 'norm') ? (
+          <>
+            <h2>Normalization Lab</h2>
+            <p>Exam-style dependency diagrams: label the dependencies, name the normal form, then write the 2NF, 3NF and BCNF tables. {done}/{chapter.labs.length} solved.</p>
+          </>
+        ) : (
+          <>
+            <h2>SQL Lab</h2>
+            <p>Write real PostgreSQL against the class university database. Your result set is compared with the expected one, row by row. {done}/{chapter.labs.length} solved.</p>
+          </>
+        )}
       </div>
       <div className="lab-filter" role="tablist" aria-label="Difficulty">
         <button role="tab" aria-selected={filter === 'all'} className={filter === 'all' ? 'on' : ''} onClick={() => setFilter('all')}>All <small>{chapter.labs.length}</small></button>

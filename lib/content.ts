@@ -5,6 +5,7 @@
 import fs from 'fs';
 import path from 'path';
 import { ICONS } from '@/components/AssetIcons';
+import type { NormSpec, NormTask } from './norm';
 import type { LabExercise, LabMeta, Chapter, Coach, Concept, Course, FinalExam, FinalSection, Diagram, DiagramNode, Exam, QuizPrep, QuizStep, Part, QuestionMeta, Difficulty, Hint, Lesson, Pair, Question, Section } from './course';
 
 const ROOT = path.join(process.cwd(), 'content');
@@ -132,6 +133,22 @@ function majority(keys: string[]) {
   const c = new Map<string, number>();
   for (const k of keys) c.set(k, (c.get(k) ?? 0) + 1);
   return [...c.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
+}
+
+const TASKS: NormTask[] = ['key', 'classify', 'nf', '2nf', '3nf', 'bcnf'];
+/** Validate a dependency-diagram exercise ("norm" in a lab): every attribute named must exist. */
+function normSpec(v: unknown, where: string, issues: string[]): NormSpec | null {
+  if (!isObj(v)) { issues.push(`${where}: "norm" must be an object, skipped`); return null; }
+  const list = (x: unknown) => (Array.isArray(x) ? x.map((y) => str(y)).filter(Boolean) : []);
+  const attrs = list(v.attrs), pk = list(v.pk);
+  const deps = (Array.isArray(v.deps) ? v.deps : []).filter(isObj).map((d) => ({ from: list(d.from), to: list(d.to) }));
+  const tasks = list(v.tasks).filter((t): t is NormTask => (TASKS as string[]).includes(t));
+  const unknown = [...pk, ...deps.flatMap((d) => [...d.from, ...d.to])].filter((a) => !attrs.includes(a));
+  if (!attrs.length || !pk.length || !tasks.length || unknown.length || deps.some((d) => !d.from.length || !d.to.length)) {
+    issues.push(`${where}: "norm" needs attrs, pk, deps and tasks${unknown.length ? ` (unknown attributes: ${unknown.join(', ')})` : ''}, skipped`);
+    return null;
+  }
+  return { table: str(v.table, 'R'), attrs, pk, deps, tasks, given: v.given === 'fds' ? 'fds' : 'diagram', ...(str(v.note) ? { note: str(v.note) } : {}) };
 }
 
 /** The full course (server only): questions include text, choices and explanations; labs include their SQL. */
@@ -331,9 +348,11 @@ function readCourse(): FullCourse {
       const lid = slug(str(rl.id) || String(i + 1));
       if (labSeen.has(lid)) return issues.push(`${lw}: duplicate id "${lid}", skipped`);
       const solution = text(rl.solution);
-      if (!str(rl.title) || !text(rl.prompt) || !solution) return issues.push(`${lw}: needs "title", "prompt" and "solution", skipped`);
+      const norm = rl.norm === undefined ? undefined : normSpec(rl.norm, lw, issues);
+      if (rl.norm !== undefined && !norm) return;
+      if (!str(rl.title) || !text(rl.prompt) || (!solution && !norm)) return issues.push(`${lw}: needs "title", "prompt" and "solution" (or "norm"), skipped`);
       labSeen.add(lid);
-      const meta: LabMeta = { key: `lab:${id}/${lid}`, id: lid, chapterId: id, title: str(rl.title), section: str(rl.section, 'Exercises'), difficulty: normDiff(rl.difficulty, lw) };
+      const meta: LabMeta = { key: `lab:${id}/${lid}`, id: lid, chapterId: id, title: str(rl.title), section: str(rl.section, 'Exercises'), difficulty: normDiff(rl.difficulty, lw), ...(norm ? { kind: 'norm' as const } : {}) };
       labMetas.push(meta);
       labs[meta.key] = {
         ...meta,
@@ -347,6 +366,7 @@ function readCourse(): FullCourse {
         starter: text(rl.starter),
         hints: (Array.isArray(rl.hints) ? rl.hints : rl.hint ? [rl.hint] : []).map((h) => text(h)).filter(Boolean),
         explanation: text(rl.explanation),
+        ...(norm ? { norm } : {}),
       };
     });
     const labSections = (Array.isArray(ch.labSections) ? ch.labSections : []).filter(isObj).map((x) => ({ name: str(x.name), blurb: str(x.blurb) })).filter((x) => x.name);
