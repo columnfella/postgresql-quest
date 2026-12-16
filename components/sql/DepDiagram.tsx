@@ -35,7 +35,7 @@ export function DepDiagram({ attrs, pk, deps, kinds = false, name, numbered = fa
     <figure className="dep-diagram">
       {name && <figcaption>{name}</figcaption>}
       <div className="dep-scroll">
-        <svg viewBox={`${-PAD} 0 ${W} ${H}`} width={W} height={H} style={{ width: W, height: H, maxWidth: 'none' }} role="img"
+        <svg viewBox={`${-PAD} 0 ${W} ${H}`} style={{ width: '100%', maxWidth: W, height: 'auto' }} preserveAspectRatio="xMinYMin meet" role="img"
           aria-label={`Dependency diagram of ${name ?? 'the table'}: key ${pk.join(', ')}; ${deps.map((d) => `${d.from.join(', ')} determines ${d.to.join(', ')}`).join('; ')}`}>
           {hasTop && (
             <g stroke={ink} strokeWidth={lineW} fill="none">

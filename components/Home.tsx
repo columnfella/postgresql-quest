@@ -81,7 +81,7 @@ function ChapterCard({ ch, i, g, onOpen }: { ch: Chapter; i: number; g: Game; on
   );
 }
 
-export default function Home({ g, onOpen, openPanel, onFinal, onLabEval }: { g: Game; onOpen: (chapterId: string) => void; openPanel: (p: PanelId) => void; onFinal?: () => void; onLabEval?: () => void }) {
+export default function Home({ g, onOpen, openPanel, onFinal, onLabEval, onPlan }: { g: Game; onOpen: (chapterId: string) => void; openPanel: (p: PanelId) => void; onFinal?: () => void; onLabEval?: () => void; onPlan?: () => void }) {
   const course = useCourse();
   const s = g.state;
   const totalDone = course.allLessons.filter((l) => s.lessons[l.id]?.done).length;
@@ -92,6 +92,12 @@ export default function Home({ g, onOpen, openPanel, onFinal, onLabEval }: { g: 
           <h1 className="sc"><span className="prompt-mark">university=#</span> SELECT * FROM chapters;</h1>
           <p>{course.subtitle || course.tagline}</p>
         </div>
+        {onPlan && (
+          <button className="plan-banner" onClick={onPlan}>
+            <b>Final tomorrow · Thu Dec 17, 1:00 PM</b>
+            <span>Open tonight’s study plan: time blocks, your next labs, focus timer, brown noise →</span>
+          </button>
+        )}
         {course.finalExam && onFinal && (
           <section className="exam-card final-card">
             <Asset name="graduation_cap_3d.png" size={54} />
