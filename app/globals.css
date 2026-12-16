@@ -2502,3 +2502,6 @@ code { background: var(--ide-panel-2); color: var(--ink); border-radius: 3px; }
 .fm-away h2 { font-size: 32px; margin: 0; }
 .fm-away p { font-size: 17px; margin: 0; }
 .fm-away button { justify-self: center; font-size: 16px; padding: 10px 22px; background: #fff; color: #7a0f0f; border: 0; font-weight: 800; }
+/* the schema panel stays mounted once opened: hiding it is a cheap slide, not a re-render */
+.side-panel { transition: transform 0.14s ease-out; will-change: transform; }
+.side-panel.side-hidden { transform: translateX(-104%); visibility: hidden; pointer-events: none; transition: transform 0.14s ease-in, visibility 0s 0.14s; }

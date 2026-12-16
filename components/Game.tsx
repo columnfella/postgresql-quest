@@ -105,6 +105,19 @@ export default function Game({ course: raw }: { course: Course }) {
   // which stays mounted: a lesson, quiz or exercise keeps its progress while you look something up.
   const [side, setSide] = useState(false);
   const [full, setFull] = useState(false);
+  // Alt+S peeks at the schema from anywhere, Esc closes it. Once opened the panel stays mounted (just hidden),
+  // and its code is preloaded, so toggling is instant instead of rebuilding the ER diagram every time.
+  const [sideMounted, setSideMounted] = useState(false);
+  useEffect(() => { if (side) setSideMounted(true); }, [side]);
+  useEffect(() => {
+    const t = setTimeout(() => { void import('./sql/DbReference'); }, 1500);
+    const k = (e: KeyboardEvent) => {
+      if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === 'KeyS') { e.preventDefault(); setSide((x) => !x); }
+      else if (e.key === 'Escape') setSide((x) => (x ? false : x));
+    };
+    window.addEventListener('keydown', k);
+    return () => { clearTimeout(t); window.removeEventListener('keydown', k); };
+  }, []);
   const openPanel = (p: PanelId) => (p === 'terminal' ? setFull(true) : setPanel(p));
   const pick = (id: ActivityId) => {
     if (id === 'home') { setFull(false); go({ v: 'home' }); }
@@ -155,9 +168,9 @@ export default function Game({ course: raw }: { course: Course }) {
         ) : (
           <div className={`app ide ${dock ? 'has-dock' : ''} ${side ? 'has-side' : ''}`}>
             <ActivityBar active={activity} side={side} dock={dock} onPick={pick} />
-            {side && (
-              <aside className="side-panel" aria-label="Database reference">
-                <div className="side-head"><span>DATABASE REFERENCE</span><span className="muted small">university</span><span className="sb-spacer" /><button className="icon-btn" onClick={() => setSide(false)} aria-label="Close the database reference" title="Close">✕</button></div>
+            {sideMounted && (
+              <aside className={`side-panel ${side ? '' : 'side-hidden'}`} aria-label="Database reference" aria-hidden={!side}>
+                <div className="side-head"><span>DATABASE REFERENCE</span><span className="muted small">university · Alt+S</span><span className="sb-spacer" /><button className="icon-btn" onClick={() => setSide(false)} aria-label="Close the database reference" title="Close">✕</button></div>
                 <div className="side-body"><DbReference compact /></div>
               </aside>
             )}

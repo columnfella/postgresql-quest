@@ -20,7 +20,7 @@ export function ActivityBar({ active, side, dock, onPick }: { active: ActivityId
   return (
     <nav className="activity-bar" aria-label="Activity bar">
       <Item id="home" label="Explorer: chapters"><FolderTree size={22} strokeWidth={1.6} /></Item>
-      <Item id="reference" label="Toggle the database reference panel (ER diagram, tables)" on={side}><Database size={22} strokeWidth={1.6} /></Item>
+      <Item id="reference" label="Toggle the database reference panel (ER diagram, tables) · Alt+S" on={side}><Database size={22} strokeWidth={1.6} /></Item>
       <Item id="terminal" label="psql terminal (full screen, over the current page)"><SquareTerminal size={22} strokeWidth={1.6} /></Item>
       <Item id="dock" label="Toggle terminal panel (Ctrl+`)" on={dock}><PanelBottom size={22} strokeWidth={1.6} /></Item>
       <span className="ab-spacer" />
