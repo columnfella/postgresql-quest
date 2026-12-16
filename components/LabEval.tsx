@@ -40,7 +40,9 @@ function pick(labsByChapter: LabMeta[][], per: number): string[] {
       const g = groups[i % groups.length];
       if (g.length) out.push(g.shift()!);
     }
-    return out.map((l) => l.key);
+    // easiest first inside each chapter, so the paper ramps up
+    const rank = ['beginner', 'intermediate', 'advanced', 'challenging'];
+    return out.sort((a, b) => rank.indexOf(a.difficulty) - rank.indexOf(b.difficulty)).map((l) => l.key);
   });
 }
 
