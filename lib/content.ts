@@ -6,7 +6,7 @@ import fs from 'fs';
 import path from 'path';
 import { ICONS } from '@/components/AssetIcons';
 import type { NormSpec, NormTask } from './norm';
-import type { LabExercise, LabMeta, Chapter, Coach, Concept, Course, FinalExam, FinalSection, Diagram, DiagramNode, Exam, QuizPrep, QuizStep, Part, QuestionMeta, Difficulty, Hint, Lesson, Pair, Question, Section } from './course';
+import type { LabExercise, LabMeta, Chapter, Coach, Concept, Course, FinalExam, FinalScope, FinalSection, Diagram, DiagramNode, Exam, QuizPrep, QuizStep, Part, QuestionMeta, Difficulty, Hint, Lesson, Pair, Question, Section } from './course';
 
 const ROOT = path.join(process.cwd(), 'content');
 const ASSETS = path.join(process.cwd(), 'public', 'assets');
@@ -460,7 +460,14 @@ function readCourse(): FullCourse {
       if (!isObj(rs) || (rs.kind !== 'match' && rs.kind !== 'mcq')) { issues.push(`course.json finalExam section #${i + 1}: kind must be "match" or "mcq"`); return []; }
       return [{ kind: rs.kind, label: str(rs.label, rs.kind === 'match' ? 'Matching' : 'Multiple choice'), count: Math.max(1, Math.round(num(rs.count, 10))), extra: Math.max(0, Math.round(num(rs.extra, 0))) }];
     });
-    if (chapterIds.length && sections.length) finalExam = { title: str(fe.title, 'Final exam'), blurb: str(fe.blurb), when: str(fe.when), minutes: Math.max(0, num(fe.minutes, 0)), chapterIds, sections };
+    // "scope": { "<chapter number>": { "sections": regex, "labs": [ids], "pairs": regex } } limits a chapter to part of it
+    const scope: Record<string, FinalScope> = {};
+    if (isObj(fe.scope)) for (const [n, v] of Object.entries(fe.scope)) {
+      const ch = chapters.find((x) => x.number === Number(n) || x.id === n);
+      if (!ch || !isObj(v)) { issues.push(`course.json finalExam scope: no chapter ${n}`); continue; }
+      scope[ch.id] = { sections: str(v.sections), labs: (Array.isArray(v.labs) ? v.labs : []).map((x) => str(x)).filter(Boolean), pairs: str(v.pairs), title: str(v.title) };
+    }
+    if (chapterIds.length && sections.length) finalExam = { title: str(fe.title, 'Final exam'), blurb: str(fe.blurb), when: str(fe.when), minutes: Math.max(0, num(fe.minutes, 0)), chapterIds, sections, scope };
     else issues.push('course.json: "finalExam" needs chapters and sections, skipped');
   }
 

@@ -6,7 +6,7 @@
 // per-chapter breakdown, and every answer with its correction.
 import { BookOpen, ChevronDown, Clock, RotateCcw, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { loadChapter, shuffle, useCourse, type FinalExam as FinalT, type Question } from '@/lib/course';
+import { loadChapter, onFinal, shuffle, useCourse, type FinalExam as FinalT, type Question } from '@/lib/course';
 import { canShuffleChoices } from '@/lib/choices';
 import { completeDay, type Game } from '@/lib/store';
 import { Bar, Btn, Modal, QText } from './ui';
@@ -42,7 +42,7 @@ function drawPaper(fe: FinalT, chapters: { id: string; pairs: { left: string; ri
     if (sec.kind === 'match' && !match) {
       // never two rows with the same term or the same definition (column B must be unambiguous)
       const seenL = new Set<string>(), seenR = new Set<string>();
-      const all = chapters.map((ch) => ch.pairs.map((p, i) => ({ id: `${ch.id}#${i}`, chapterId: ch.id, left: p.left, right: p.right })));
+      const all = chapters.map((ch) => ch.pairs.map((p, i) => ({ id: `${ch.id}#${i}`, chapterId: ch.id, left: p.left, right: p.right })).filter((p) => onFinal(fe, p.chapterId, { pair: p.left })));
       const rows: MatchRow[] = [];
       for (const r of spread(all, all.flat().length)) {
         if (rows.length >= sec.count) break;
@@ -57,7 +57,7 @@ function drawPaper(fe: FinalT, chapters: { id: string; pairs: { left: string; ri
       match = { label: sec.label, rows, column: shuffle([...rows.map((r) => r.right), ...extras]) };
     }
     if (sec.kind === 'mcq' && !mcq) {
-      const byCh = chapters.map((ch) => Object.values(questions).filter((q) => q.chapterId === ch.id));
+      const byCh = chapters.map((ch) => Object.values(questions).filter((q) => q.chapterId === ch.id && onFinal(fe, ch.id, { section: q.section })));
       mcq = {
         label: sec.label,
         items: spread(byCh, sec.count).map((q) => {

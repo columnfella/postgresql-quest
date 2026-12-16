@@ -108,7 +108,19 @@ export type Chapter = {
 
 /** Course-wide practice final: a random paper across several chapters (course.json → "finalExam"). */
 export type FinalSection = { kind: 'match' | 'mcq'; label: string; count: number; extra: number };
-export type FinalExam = { title: string; blurb: string; when: string; minutes: number; chapterIds: string[]; sections: FinalSection[] };
+/** Part of a chapter on the final: quiz/lab sections matching `sections` (case-insensitive regex), extra lab ids, match pairs whose term matches `pairs`. */
+export type FinalScope = { sections: string; labs: string[]; pairs: string; title: string };
+export type FinalExam = { title: string; blurb: string; when: string; minutes: number; chapterIds: string[]; sections: FinalSection[]; scope: Record<string, FinalScope> };
+
+/** Is this question section / lab / match pair on the final? Chapters without a scope are on it entirely. */
+export function onFinal(fe: FinalExam | null, chapterId: string, item: { section?: string; labId?: string; pair?: string }): boolean {
+  if (!fe || !fe.chapterIds.includes(chapterId)) return false;
+  const s = fe.scope[chapterId];
+  if (!s) return true;
+  if (item.pair !== undefined) return !!s.pairs && new RegExp(s.pairs, 'i').test(item.pair);
+  if (item.labId && s.labs.includes(item.labId)) return true;
+  return !!s.sections && new RegExp(s.sections, 'i').test(item.section ?? '');
+}
 
 export type Course = {
   id: string;

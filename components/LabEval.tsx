@@ -4,7 +4,7 @@
 // The paper and its results are kept in this browser, so you can leave and come back to it.
 import { ArrowLeft, CheckCircle2, ChevronRight, Circle, Dices, Flag, XCircle } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useCourse, type LabMeta } from '@/lib/course';
+import { onFinal, useCourse, type LabMeta } from '@/lib/course';
 import type { Game } from '@/lib/store';
 import { Btn } from './ui';
 import { DiffPill } from './sql/LabList';
@@ -54,7 +54,11 @@ export default function LabEval({ g, onExit, onOpen }: { g: Game; onExit: () => 
   const course = useCourse();
   const user = g.profile?.name.toLowerCase() ?? 'anon';
   const [s, setS] = useState<EvalSession | null>(() => loadEval(user));
-  const chapters = (course.finalExam?.chapterIds ?? course.chapters.map((c) => c.id)).map((id) => course.chapterMap[id]).filter((c) => c && c.labs.length);
+  const fe = course.finalExam;
+  // only the labs on the final: a scoped chapter keeps just its matching sections (e.g. set operators, not joins)
+  const chapters = (fe?.chapterIds ?? course.chapters.map((c) => c.id)).map((id) => course.chapterMap[id]).filter(Boolean)
+    .map((c) => ({ ...c, title: fe?.scope[c.id]?.title || c.title, labs: fe ? c.labs.filter((l) => onFinal(fe, c.id, { section: l.section, labId: l.id })) : c.labs }))
+    .filter((c) => c.labs.length);
   const metas = useMemo(() => Object.fromEntries(chapters.flatMap((c) => c.labs.map((l) => [l.key, l]))), [chapters]);
   const sequence = useMemo(() => (s ? s.keys.map((k) => metas[k]).filter(Boolean) : []), [s, metas]);
   const update = (n: EvalSession | null) => { saveEval(user, n); setS(n); };
@@ -67,7 +71,7 @@ export default function LabEval({ g, onExit, onOpen }: { g: Game; onExit: () => 
         <button className="back-btn" onClick={onExit}><ArrowLeft size={18} strokeWidth={3} /> Chapters</button>
         <section className="card le-intro">
           <h1>Final evaluation: labs only</h1>
-          <p>A random paper of lab exercises from every chapter on the final: joins and set operations (UNION, INTERSECT, EXCEPT), nested queries, aggregates, functions and procedures, triggers, and normalization diagrams. Hints are allowed; solutions stay locked until you solve each one here, and a revealed answer doesn't count.</p>
+          <p>A random paper of lab exercises from everything on the final: set operations (UNION, INTERSECT, EXCEPT), nested queries, aggregates, functions and procedures, triggers, and normalization diagrams. Hints are allowed; solutions stay locked until you solve each one here, and a revealed answer doesn't count.</p>
           <p className="small muted">{chapters.length} chapters · {chapters.reduce((n, c) => n + c.labs.length, 0)} labs in the pool. Every paper is drawn fresh.</p>
           <div className="le-sizes">
             {SIZES.map((z) => (
