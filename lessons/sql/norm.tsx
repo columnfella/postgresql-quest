@@ -2,7 +2,7 @@
 // Normalization lesson widgets: dependency diagrams instead of SQL (the finals draw diagrams, they don't run queries).
 import { useState, type ReactNode } from 'react';
 import type { CustomCheck } from '@/lib/learn';
-import { decomposition, gradeTables, normalForm, type NormSpec } from '@/lib/norm';
+import { allDeps, classify, closure, decomposition, gradeTables, KIND_LABEL, normalForm, type DepKind, type NormSpec } from '@/lib/norm';
 import { Presets, Seg, Viz } from '@/components/learn/kit';
 import { DepDiagram, KindLegend, RelDiagrams, TableBuilder, type Draft } from '@/components/sql/DepDiagram';
 import { Btn } from '@/components/ui';
@@ -35,7 +35,7 @@ export function DiagramViz({ spec, title, tryThis, caption }: { spec: NormSpec; 
 /** Step through 1NF → 2NF → 3NF (→ BCNF) and see the tables and their diagrams at each step. */
 export function LadderViz({ spec, title, steps = ['1nf', '2nf', '3nf'] }: { spec: NormSpec; title: string; steps?: ('1nf' | '2nf' | '3nf' | 'bcnf')[] }) {
   const [step, setStep] = useState(steps[0]);
-  const label = { '1nf': 'Start (1NF)', '2nf': '2NF', '3nf': '3NF', bcnf: 'BCNF' };
+  const label = { '1nf': 'Start', '2nf': '2NF', '3nf': '3NF', bcnf: 'BCNF' };
   const rels = step === '1nf' ? null : decomposition(spec, step);
   return (
     <Viz title={title} caption={step === '1nf' ? <>Highest normal form now: <b>{normalForm(spec)}</b>.</> : <>{rels!.length} tables. Each determinant became the key of its own table.</>}>
@@ -161,3 +161,94 @@ export function MvdViz() {
     </Viz>
   );
 }
+
+// ---------- exam-style practice items: find the key, label every arrow ----------
+const keyDrafts = new Map<string, string[]>();
+
+/** Given only the FDs (as on the exam), pick the attributes of the primary key. */
+export function keyCheck(o: { id: string; spec: NormSpec; prompt: ReactNode; explain: ReactNode; note?: string }): CustomCheck {
+  return {
+    id: o.id, kind: 'custom', prompt: o.prompt, explain: o.explain,
+    solution: <p>Primary key: ({o.spec.pk.join(', ')})</p>,
+    render: ({ submit, locked }) => <KeyBox o={o} submit={submit} locked={locked} />,
+  };
+}
+function KeyBox({ o, submit, locked }: { o: Parameters<typeof keyCheck>[0]; submit: (ok: boolean, fb?: ReactNode) => void; locked: boolean }) {
+  const [pick, set0] = useState<string[]>(keyDrafts.get(o.id) ?? []);
+  const set = (v: string[]) => { keyDrafts.set(o.id, v); set0(v); };
+  const s = o.spec;
+  const go = () => {
+    const ok = pick.length === s.pk.length && pick.every((a) => s.pk.includes(a));
+    if (ok) return submit(true, 'That is the key.');
+    const c = closure(pick, allDeps(s));
+    const miss = s.attrs.filter((a) => !c.includes(a));
+    submit(false, miss.length ? `Not a key: it doesn’t determine ${miss.join(', ')}.` : 'It determines everything but isn’t minimal: drop what the others already determine.');
+  };
+  return (
+    <div>
+      <div className="norm-fds">
+        <b>{s.table}({s.attrs.join(', ')})</b>
+        <ul>{s.deps.map((d, i) => <li key={i}><code>{d.from.join(', ')} → {d.to.join(', ')}</code></li>)}</ul>
+        {o.note && <p className="small muted">{o.note}</p>}
+      </div>
+      <div className="tb-chips">
+        {s.attrs.map((a) => (
+          <button key={a} className={`tb-chip ${pick.includes(a) ? 'key' : ''}`} disabled={locked} aria-pressed={pick.includes(a)}
+            onClick={() => set(pick.includes(a) ? pick.filter((x) => x !== a) : [...pick, a])}>{a}</button>
+        ))}
+      </div>
+      <div className="norm-actions"><Btn variant="primary" onClick={go} disabled={locked || !pick.length}>Check</Btn></div>
+    </div>
+  );
+}
+
+const clsDrafts = new Map<string, (DepKind | '')[]>();
+/** The diagram with numbered arrows; label each one partial / transitive / non-key → key. */
+export function classifyCheck(o: { id: string; spec: NormSpec; prompt: ReactNode; explain: ReactNode; bcnf?: boolean }): CustomCheck {
+  return {
+    id: o.id, kind: 'custom', prompt: o.prompt, explain: o.explain,
+    solution: <ul>{o.spec.deps.map((d, i) => <li key={i}>{i + 1}. {d.from.join(', ')} → {d.to.join(', ')}: <b>{KIND_LABEL[classify(d, o.spec.pk)]}</b></li>)}</ul>,
+    render: ({ submit, locked }) => <ClassifyBox o={o} submit={submit} locked={locked} />,
+  };
+}
+function ClassifyBox({ o, submit, locked }: { o: Parameters<typeof classifyCheck>[0]; submit: (ok: boolean, fb?: ReactNode) => void; locked: boolean }) {
+  const s = o.spec;
+  const [picks, set0] = useState<(DepKind | '')[]>(clsDrafts.get(o.id) ?? s.deps.map(() => ''));
+  const set = (v: (DepKind | '')[]) => { clsDrafts.set(o.id, v); set0(v); };
+  const kinds: DepKind[] = o.bcnf ? ['partial', 'transitive', 'nonkey-key'] : ['partial', 'transitive'];
+  const go = () => {
+    const wrong = s.deps.map((d, i) => (picks[i] === classify(d, s.pk) ? null : i + 1)).filter((x): x is number => x !== null);
+    submit(!wrong.length, wrong.length ? `Arrow${wrong.length > 1 ? 's' : ''} ${wrong.join(', ')} ${wrong.length > 1 ? 'are' : 'is'} wrong. Look at where each arrow starts.` : 'All arrows labelled correctly.');
+  };
+  return (
+    <div>
+      <DepDiagram attrs={s.attrs} pk={s.pk} deps={s.deps} name={s.table} numbered compact />
+      <div className="mq-list">
+        {s.deps.map((d, i) => (
+          <div key={i} className="mq-row">
+            <span className="mq-letter">{i + 1}</span>
+            <span className="mq-text"><code>{d.from.join(', ')} → {d.to.join(', ')}</code></span>
+            <span className="mq-btns wide" role="radiogroup" aria-label={`Kind of arrow ${i + 1}`}>
+              {kinds.map((k) => (
+                <button key={k} role="radio" aria-checked={picks[i] === k} className={picks[i] === k ? 'on' : ''} disabled={locked}
+                  onClick={() => set(picks.map((x, j) => (j === i ? k : x)))}>{KIND_LABEL[k]}</button>
+              ))}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="norm-actions"><Btn variant="primary" onClick={go} disabled={locked || picks.some((p) => !p)}>Check</Btn></div>
+    </div>
+  );
+}
+
+// more exam-style tables (fresh names, same shapes as the finals)
+export const REG = spec('REGISTRATION', ['Student_ID', 'Section_ID', 'Student_Name', 'Student_Email', 'Section_Room', 'Section_Time', 'Grade'], ['Student_ID', 'Section_ID'],
+  [[['Student_ID'], ['Student_Name', 'Student_Email']], [['Section_ID'], ['Section_Room', 'Section_Time']]]);
+export const EMPCHAIN = spec('EMPLOYEE', ['Emp_ID', 'Emp_Name', 'Dept_ID', 'Dept_Name', 'Manager_ID', 'Manager_Name'], ['Emp_ID'],
+  [[['Dept_ID'], ['Dept_Name', 'Manager_ID']], [['Manager_ID'], ['Manager_Name']]]);
+export const LIBRARY = spec('LOAN', ['Member_ID', 'Member_Name', 'Member_Type', 'Book_ISBN', 'Book_Title', 'Publisher_ID', 'Publisher_Phone', 'Due_Date'], ['Member_ID', 'Book_ISBN'],
+  [[['Member_ID'], ['Member_Name', 'Member_Type']], [['Book_ISBN'], ['Book_Title', 'Publisher_ID']], [['Publisher_ID'], ['Publisher_Phone']]]);
+export const ORDER1NF = spec('ORDER_LINE', ['Order_ID', 'Order_Date', 'Cust_ID', 'Cust_Name', 'Prod_ID', 'Prod_Desc', 'Qty'], ['Order_ID', 'Prod_ID'],
+  [[['Order_ID'], ['Order_Date', 'Cust_ID']], [['Cust_ID'], ['Cust_Name']], [['Prod_ID'], ['Prod_Desc']]]);
+export const THERAPY: NormSpec = { ...spec('SESSION', ['Patient_ID', 'Therapy', 'Therapist', 'Sessions_Left'], ['Patient_ID', 'Therapy'], [[['Therapist'], ['Therapy']]]), tasks: ['bcnf'] };

@@ -28,8 +28,12 @@ const registry: Record<string, LearnMeta[]> = {
   ],
   '05-normalization': [
     { slug: 'functional-dependencies', title: 'Functional dependencies and anomalies', summary: 'Read the Summer 2023 final\'s dependency diagram: full, partial and transitive arrows.', minutes: 8, icon: 'db_normal.svg', load: () => import('./sql/05a-fds') },
-    { slug: 'normal-forms', title: 'All the levels: UNF → 1NF → 2NF → 3NF', summary: 'Repeating groups, partial and transitive dependencies on five mixed examples, from the Summer 2023 final to pizza orders.', minutes: 12, icon: 'db_normal.svg', load: () => import('./sql/05b-normal-forms') },
-    { slug: 'bcnf-4nf', title: 'BCNF and 4NF', summary: 'Arrows into the key, the dependency-preservation trade-off, and multivalued facts.', minutes: 10, icon: 'db_normal.svg', load: () => import('./sql/05c-bcnf-4nf') },
+    { slug: 'nf-1nf', title: '1NF: repeating groups and the primary key', summary: 'Flatten a report, find the key from the FDs, draw the dependency diagram.', minutes: 8, icon: 'db_normal.svg', load: () => import('./sql/05d-1nf') },
+    { slug: 'nf-2nf', title: '2NF: partial dependencies', summary: 'Arrows from part of the key; one table per key part. Exam-style diagrams and table building.', minutes: 10, icon: 'db_normal.svg', load: () => import('./sql/05e-2nf') },
+    { slug: 'nf-3nf', title: '3NF: transitive dependencies', summary: 'Arrows from outside the key, chains, and the Summer 2023 final’s 3NF answer.', minutes: 10, icon: 'db_normal.svg', load: () => import('./sql/05f-3nf') },
+    { slug: 'nf-bcnf', title: 'BCNF: every determinant a key', summary: 'The arrow that points into the key: 3NF but not BCNF, and how to split it.', minutes: 9, icon: 'db_normal.svg', load: () => import('./sql/05g-bcnf') },
+    { slug: 'nf-4nf', title: '4NF: multivalued dependencies', summary: 'Two independent lists in one table, and why every combination must be stored.', minutes: 7, icon: 'db_normal.svg', load: () => import('./sql/05h-4nf') },
+    { slug: 'normal-forms', title: 'Exam walkthrough: the whole ladder', summary: 'UNF → 1NF → 2NF → 3NF on five mixed tables, written the way the final wants it.', minutes: 12, icon: 'db_normal.svg', load: () => import('./sql/05b-normal-forms') },
   ],
 };
 
