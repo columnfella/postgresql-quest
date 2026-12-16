@@ -3,10 +3,11 @@
 // Parts, in order: find the key (when only the FDs are given), label each dependency, give the highest normal form,
 // then write the 2NF / 3NF / BCNF tables with their keys underlined. Each part is graded on its own.
 import { ArrowLeft, Check, ChevronLeft, ChevronRight, Eye, KeyRound, Lightbulb } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { labKey, loadLabs, useCourse, type Chapter, type LabExercise, type LabMeta } from '@/lib/course';
 import { classify, closure, decomposition, fmtDep, gradeTables, KIND_LABEL, normalForm, NFS, type DepKind, type NF, type NormSpec, type NormTask, type Rel } from '@/lib/norm';
 import type { Game } from '@/lib/store';
+import type { LabMode } from './LabScreen';
 import { Btn } from '../ui';
 import { DiffPill } from './LabList';
 import { Prose } from './common';
@@ -22,7 +23,7 @@ const TITLES: Record<NormTask, string> = {
 };
 const starsFor = (mistakes: number, reveals: number) => (mistakes === 0 && reveals === 0 ? 3 : mistakes <= 2 && reveals === 0 ? 2 : 1);
 
-export default function NormLab({ g, chapter, meta, onExit, onOpen }: { g: Game; chapter: Chapter; meta: LabMeta; onExit: () => void; onOpen: (l: LabMeta) => void }) {
+export default function NormLab({ g, chapter, meta, onExit, onOpen, mode }: { g: Game; chapter: Chapter; meta: LabMeta; onExit: () => void; onOpen: (l: LabMeta) => void; mode?: LabMode }) {
   const course = useCourse();
   const [ex, setEx] = useState<LabExercise | null>(null);
   const [loadErr, setLoadErr] = useState(false);
@@ -49,11 +50,14 @@ export default function NormLab({ g, chapter, meta, onExit, onOpen }: { g: Game;
   const allDone = tasks.length > 0 && tasks.every((t) => done[t]);
 
   const solve = useCallback((t: NormTask) => setDone((d) => ({ ...d, [t]: true })), []);
-  const miss = useCallback(() => setMistakes((m) => m + 1), []);
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+  const miss = useCallback(() => { setMistakes((m) => m + 1); modeRef.current?.onResult(false); }, []);
   const solveClassify = useCallback(() => solve('classify'), [solve]);
 
   useEffect(() => {
     if (!allDone || !ex) return;
+    modeRef.current?.onResult(reveals === 0); // a revealed answer doesn't count in the evaluation
     const stars = starsFor(mistakes, reveals + hintsShown);
     const xp = course.diff(ex.difficulty).xp * 2;
     g.update((s) => {
@@ -68,8 +72,9 @@ export default function NormLab({ g, chapter, meta, onExit, onOpen }: { g: Game;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [allDone]);
 
-  const idx = chapter.labs.findIndex((l) => l.id === meta.id);
-  const prev = chapter.labs[idx - 1], next = chapter.labs[idx + 1];
+  const list = mode?.sequence ?? chapter.labs;
+  const idx = list.findIndex((l) => l.key === meta.key);
+  const prev = list[idx - 1], next = list[idx + 1];
   const keyKnown = spec?.given !== 'fds' || !!done.key;
 
   if (loadErr) return <main className="lab"><button className="back-btn" onClick={onExit}><ArrowLeft size={18} strokeWidth={3} /> Back</button><p>Couldn&apos;t load this exercise. Check your connection and try again.</p></main>;
@@ -77,10 +82,10 @@ export default function NormLab({ g, chapter, meta, onExit, onOpen }: { g: Game;
   return (
     <main className="lab norm-lab" style={{ ['--c' as string]: chapter.color }}>
       <div className="lab-top">
-        <button className="back-btn" onClick={onExit}><ArrowLeft size={18} strokeWidth={3} /> {chapter.title}</button>
+        <button className="back-btn" onClick={onExit}><ArrowLeft size={18} strokeWidth={3} /> {mode ? mode.label : chapter.title}</button>
         <span className="lab-nav">
           <button className="icon-btn" disabled={!prev} onClick={() => prev && onOpen(prev)} aria-label="Previous exercise" title={prev?.title}><ChevronLeft size={20} /></button>
-          <span className="muted small">{idx + 1} / {chapter.labs.length}</span>
+          <span className="muted small">{mode ? `${mode.label} · ` : ''}{idx + 1} / {list.length}</span>
           <button className="icon-btn" disabled={!next} onClick={() => next && onOpen(next)} aria-label="Next exercise" title={next?.title}><ChevronRight size={20} /></button>
         </span>
       </div>

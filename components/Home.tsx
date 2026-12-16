@@ -1,6 +1,6 @@
 'use client';
 import { m } from 'framer-motion';
-import { Calculator, CalendarDays, GraduationCap, Moon, Settings, Star, Sun, SquareTerminal } from 'lucide-react';
+import { Activity, Calculator, CalendarDays, GraduationCap, Moon, Settings, Star, Sun, SquareTerminal } from 'lucide-react';
 import { useCourse, type Chapter } from '@/lib/course';
 import { learnLessons } from '@/lessons';
 import { labProgress, progressFrom } from '@/lib/progress';
@@ -81,7 +81,7 @@ function ChapterCard({ ch, i, g, onOpen }: { ch: Chapter; i: number; g: Game; on
   );
 }
 
-export default function Home({ g, onOpen, openPanel, onFinal }: { g: Game; onOpen: (chapterId: string) => void; openPanel: (p: PanelId) => void; onFinal?: () => void }) {
+export default function Home({ g, onOpen, openPanel, onFinal, onLabEval }: { g: Game; onOpen: (chapterId: string) => void; openPanel: (p: PanelId) => void; onFinal?: () => void; onLabEval?: () => void }) {
   const course = useCourse();
   const s = g.state;
   const totalDone = course.allLessons.filter((l) => s.lessons[l.id]?.done).length;
@@ -102,6 +102,7 @@ export default function Home({ g, onOpen, openPanel, onFinal }: { g: Game; onOpe
             </div>
             <div className="exam-card-actions">
               <Btn variant="primary" onClick={() => { onFinal(); }}><GraduationCap size={18} /> Start final exam</Btn>
+              {onLabEval && <Btn variant="gold" onClick={onLabEval} title="A random paper of lab exercises from every chapter on the final"><Activity size={18} /> Evaluate: labs only</Btn>}
             </div>
           </section>
         )}

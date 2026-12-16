@@ -10,6 +10,7 @@ import ChapterView from './Chapter';
 import EvaluateLoader from './Evaluate';
 import ExamLoader from './Exam';
 import FinalExamLoader from './FinalExam';
+import LabEval, { loadEval, recordEval } from './LabEval';
 import Home, { TopBar } from './Home';
 import Lesson, { type LessonResult } from './Lesson';
 import Match from './Match';
@@ -61,7 +62,8 @@ type Screen =
   | { v: 'final' }
   | { v: 'evaluate'; chapterId: string }
   | { v: 'results'; lesson: L; r: LessonResult }
-  | { v: 'lab'; chapterId: string; lab: LabMeta };
+  | { v: 'lab'; chapterId: string; lab: LabMeta; seq?: LabMeta[] }
+  | { v: 'labeval' };
 
 export type PanelId = 'profile' | 'settings' | 'calc' | 'rename' | 'terminal';
 
@@ -99,7 +101,7 @@ export default function Game({ course: raw }: { course: Course }) {
     else setPanel(id);
   };
   const activity: ActivityId | null = full ? 'terminal' : screen.v === 'home' || screen.v === 'chapter' ? 'home' : null;
-  const where = full ? 'psql' : screen.v === 'home' ? 'chapters' : 'chapterId' in screen ? `${course.chapterMap[screen.chapterId]?.title ?? ''}${screen.v === 'lab' ? ` › ${screen.lab.title}` : ''}` : screen.v === 'chapter' ? course.chapterMap[screen.id]?.title ?? '' : screen.v === 'learn' ? screen.lesson.title : screen.v === 'play' || screen.v === 'results' ? screen.lesson.title : '';
+  const where = full ? 'psql' : screen.v === 'home' ? 'chapters' : 'chapterId' in screen ? `${course.chapterMap[screen.chapterId]?.title ?? ''}${screen.v === 'lab' ? ` › ${screen.lab.title}` : ''}` : screen.v === 'chapter' ? course.chapterMap[screen.id]?.title ?? '' : screen.v === 'labeval' ? 'final evaluation (labs)' : screen.v === 'learn' ? screen.lesson.title : screen.v === 'play' || screen.v === 'results' ? screen.lesson.title : '';
   const play = (lesson: L) => go({ v: 'play', lesson });
   const back = (lesson: L) => go({ v: 'chapter', id: lesson.chapterId });
 
@@ -159,7 +161,7 @@ export default function Game({ course: raw }: { course: Course }) {
             <AnimatePresence mode="wait">
               {screen.v === 'home' && (
                 <m.div key="home" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.18 }}>
-                  <Home g={g} onOpen={(id) => go({ v: 'chapter', id })} openPanel={openPanel} onFinal={() => go({ v: 'final' })} />
+                  <Home g={g} onOpen={(id) => go({ v: 'chapter', id })} openPanel={openPanel} onFinal={() => go({ v: 'final' })} onLabEval={() => go({ v: 'labeval' })} />
                 </m.div>
               )}
               {screen.v === 'chapter' && (
@@ -169,14 +171,27 @@ export default function Game({ course: raw }: { course: Course }) {
               )}
               {screen.v === 'lab' && course.chapterMap[screen.chapterId] && (
                 <m.div key={'lab' + screen.lab.key} initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
-                  {screen.lab.kind === 'norm'
-                    ? <NormLab g={g} chapter={course.chapterMap[screen.chapterId]} meta={screen.lab} onExit={() => go({ v: 'chapter', id: screen.chapterId })} onOpen={(lab) => go({ v: 'lab', chapterId: screen.chapterId, lab })} />
-                    : <LabScreen g={g} chapter={course.chapterMap[screen.chapterId]} meta={screen.lab} onExit={() => go({ v: 'chapter', id: screen.chapterId })} onOpen={(lab) => go({ v: 'lab', chapterId: screen.chapterId, lab })} />}
+                  {(() => {
+                    const seq = screen.seq;
+                    const user = g.profile?.name.toLowerCase() ?? 'anon';
+                    const mode = seq ? { sequence: seq, label: 'Final evaluation', draftTag: String(loadEval(user)?.started ?? 0), onResult: (ok: boolean) => recordEval(user, screen.lab.key, ok) } : undefined;
+                    const props = {
+                      g, chapter: course.chapterMap[screen.chapterId], meta: screen.lab, mode,
+                      onExit: () => go(seq ? { v: 'labeval' } : { v: 'chapter', id: screen.chapterId }),
+                      onOpen: (lab: LabMeta) => go({ v: 'lab', chapterId: lab.chapterId, lab, seq }),
+                    };
+                    return screen.lab.kind === 'norm' ? <NormLab {...props} /> : <LabScreen {...props} />;
+                  })()}
                 </m.div>
               )}
               {screen.v === 'evaluate' && course.chapterMap[screen.chapterId] && (
                 <m.div key={'v' + screen.chapterId} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 24 }}>
                   <EvaluateLoader g={g} chapter={course.chapterMap[screen.chapterId]} onExit={() => go({ v: 'chapter', id: screen.chapterId })} openCalc={toggleCalc} />
+                </m.div>
+              )}
+              {screen.v === 'labeval' && (
+                <m.div key="labeval" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+                  <LabEval g={g} onExit={() => go({ v: 'home' })} onOpen={(lab, seq) => go({ v: 'lab', chapterId: lab.chapterId, lab, seq })} />
                 </m.div>
               )}
               {screen.v === 'final' && course.finalExam && (

@@ -22,14 +22,17 @@ type OutTab = 'run' | 'viz' | 'verdict';
 /** Stars: 3 = accepted on the first submission without hints, 2 = within three submissions and at most one hint, else 1. */
 const starsFor = (submissions: number, hints: number) => (submissions <= 1 && hints === 0 ? 3 : submissions <= 3 && hints <= 1 ? 2 : 1);
 
-export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Game; chapter: Chapter; meta: LabMeta; onExit: () => void; onOpen: (l: LabMeta) => void }) {
+/** Exam mode (the final's lab evaluation): prev/next follow `sequence`, results go to `onResult`, and earlier solves don't unlock the solution. */
+export type LabMode = { sequence: LabMeta[]; onResult: (ok: boolean) => void; label: string; draftTag: string };
+
+export default function LabScreen({ g, chapter, meta, onExit, onOpen, mode }: { g: Game; chapter: Chapter; meta: LabMeta; onExit: () => void; onOpen: (l: LabMeta) => void; mode?: LabMode }) {
   const course = useCourse();
   const { status, error } = usePg();
   const [ex, setEx] = useState<LabExercise | null>(null);
   const [loadErr, setLoadErr] = useState(false);
   const key = labKey(chapter.id, meta.id);
   const user = g.profile?.name.toLowerCase() ?? 'anon';
-  const DKEY = `pgq-draft-${user}-${key}`;
+  const DKEY = mode ? `pgq-evaldraft-${mode.draftTag}-${user}-${key}` : `pgq-draft-${user}-${key}`;
   const [sql, setSql] = useState('');
   const [left, setLeft] = useState<LeftTab>('problem');
   const [out, setOut] = useState<OutTab>('run');
@@ -95,6 +98,7 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
     try {
       const v = await pg.grade(ref, sql);
       setVerdict(v);
+      mode?.onResult(v.ok);
       if (v.ok) {
         const stars = starsFor(n, hintsShown + (reveal ? 3 : 0));
         const xp = course.diff(ex.difficulty).xp * 2;
@@ -119,7 +123,7 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
     } catch (e) {
       setVerdict({ ok: false, title: 'Error', detail: [(e as Error).message], blocks: [], got: null, expected: null });
     } finally { setBusy(null); }
-  }, [ex, ref, busy, status, subs, sql, hintsShown, reveal, course, g, key]);
+  }, [ex, ref, busy, status, subs, sql, hintsShown, reveal, course, g, key, mode]);
 
   const showExpectedOutput = async () => {
     if (!ref) return;
@@ -133,20 +137,21 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
     finally { setBusy(null); }
   };
 
-  const idx = chapter.labs.findIndex((l) => l.id === meta.id);
-  const prev = chapter.labs[idx - 1], next = chapter.labs[idx + 1];
-  const solved = !!prog?.done;
-  const canSeeSolution = solved || reveal;
+  const list = mode?.sequence ?? chapter.labs;
+  const idx = list.findIndex((l) => l.key === meta.key);
+  const prev = list[idx - 1], next = list[idx + 1];
+  const solved = mode ? !!verdict?.ok : !!prog?.done;
+  const canSeeSolution = solved || (reveal && !mode);
 
   if (loadErr) return <main className="lab"><button className="back-btn" onClick={onExit}><ArrowLeft size={18} strokeWidth={3} /> Back</button><p>Couldn&apos;t load this exercise. Check your connection and try again.</p></main>;
 
   return (
     <main className="lab" style={{ ['--c' as string]: chapter.color }}>
       <div className="lab-top">
-        <button className="back-btn" onClick={onExit}><ArrowLeft size={18} strokeWidth={3} /> {chapter.title}</button>
+        <button className="back-btn" onClick={onExit}><ArrowLeft size={18} strokeWidth={3} /> {mode ? mode.label : chapter.title}</button>
         <span className="lab-nav">
           <button className="icon-btn" disabled={!prev} onClick={() => prev && onOpen(prev)} aria-label="Previous exercise" title={prev?.title}><ChevronLeft size={20} /></button>
-          <span className="muted small">{idx + 1} / {chapter.labs.length}</span>
+          <span className="muted small">{mode ? `${mode.label} · ` : ''}{idx + 1} / {list.length}</span>
           <button className="icon-btn" disabled={!next} onClick={() => next && onOpen(next)} aria-label="Next exercise" title={next?.title}><ChevronRight size={20} /></button>
         </span>
       </div>
@@ -212,7 +217,7 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen }: { g: Gam
               ) : (
                 <div className="center-col">
                   <p>Solve the exercise to unlock the solution and its explanation.</p>
-                  {subs >= 2 ? <Btn variant="ghost" onClick={() => setReveal(true)}>Show it anyway (1 star max)</Btn> : <p className="muted small">After two submissions you can reveal it.</p>}
+                  {mode ? <p className="muted small">This is an evaluation: the solution unlocks once you solve it.</p> : subs >= 2 ? <Btn variant="ghost" onClick={() => setReveal(true)}>Show it anyway (1 star max)</Btn> : <p className="muted small">After two submissions you can reveal it.</p>}
                 </div>
               )}
             </div>
