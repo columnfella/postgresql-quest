@@ -2244,7 +2244,7 @@ button:focus-visible, input:focus-visible, summary:focus-visible, textarea:focus
 .sql-hl { pointer-events: none; overflow: hidden; color: var(--hl-op); background: transparent; }
 .sql-area > .sql-text { color: transparent; -webkit-text-fill-color: transparent; caret-color: var(--ink); background: transparent; z-index: 1; }
 .sql-area > .sql-text::placeholder { -webkit-text-fill-color: var(--muted); color: var(--muted); }
-.sql-area > .sql-text::selection { background: var(--ide-sel); -webkit-text-fill-color: transparent; }
+.sql-area > .sql-text::selection { background: var(--ide-sel); color: var(--ink); -webkit-text-fill-color: var(--ink); }
 .hl-kw { color: var(--hl-kw); } .hl-fn { color: var(--hl-fn); } .hl-str { color: var(--hl-str); } .hl-num { color: var(--hl-num); }
 .hl-cmt { color: var(--hl-cmt); font-style: italic; } .hl-ty { color: var(--hl-ty); } .hl-id { color: var(--hl-id); } .hl-meta { color: var(--hl-meta); } .hl-op { color: var(--hl-op); }
 .prose-code, .psql-out pre, pre.out-table { background: var(--ide-editor); color: var(--term-ink); border: 1px solid var(--line); border-radius: 4px; }
