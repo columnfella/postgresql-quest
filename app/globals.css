@@ -2505,3 +2505,8 @@ code { background: var(--ide-panel-2); color: var(--ink); border-radius: 3px; }
 /* the schema panel stays mounted once opened: hiding it is a cheap slide, not a re-render */
 .side-panel { transition: transform 0.14s ease-out; will-change: transform; }
 .side-panel.side-hidden { transform: translateX(-104%); visibility: hidden; pointer-events: none; transition: transform 0.14s ease-in, visibility 0s 0.14s; }
+.fd-row td:first-child { box-shadow: inset 4px 0 0 var(--gc); }
+.nf-table th.fd-left, .nf-table td.fd-left { background: color-mix(in srgb, var(--gc, var(--cyan)) 16%, transparent); font-weight: 700; }
+.nf-table th.fd-left { background: color-mix(in srgb, var(--cyan) 22%, transparent); }
+.nf-table th.fd-right, .nf-table td.fd-right { outline: 2px solid color-mix(in srgb, var(--green) 60%, transparent); outline-offset: -2px; }
+.nf-table td.fd-right.bad { outline-color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }

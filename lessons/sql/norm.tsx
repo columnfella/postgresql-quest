@@ -252,3 +252,55 @@ export const LIBRARY = spec('LOAN', ['Member_ID', 'Member_Name', 'Member_Type', 
 export const ORDER1NF = spec('ORDER_LINE', ['Order_ID', 'Order_Date', 'Cust_ID', 'Cust_Name', 'Prod_ID', 'Prod_Desc', 'Qty'], ['Order_ID', 'Prod_ID'],
   [[['Order_ID'], ['Order_Date', 'Cust_ID']], [['Cust_ID'], ['Cust_Name']], [['Prod_ID'], ['Prod_Desc']]]);
 export const THERAPY: NormSpec = { ...spec('SESSION', ['Patient_ID', 'Therapy', 'Therapist', 'Sessions_Left'], ['Patient_ID', 'Therapy'], [[['Therapist'], ['Therapy']]]), tasks: ['bcnf'] };
+
+// ---------- "does this FD hold?" on a small real table ----------
+const FD_COLS = ['Student_ID', 'Student_Name', 'Course_Code', 'Course_Title', 'Grade'] as const;
+const FD_ROWS: string[][] = [
+  ['2201', 'Salma', 'CSC 3326', 'Database Systems', 'A'],
+  ['2201', 'Salma', 'CSC 3351', 'Operating Systems', 'B+'],
+  ['2204', 'Youssef', 'CSC 3326', 'Database Systems', 'B'],
+  ['2210', 'Salma', 'MTH 2301', 'Linear Algebra', 'B'],
+  ['2210', 'Salma', 'CSC 3326', 'Database Systems', 'A-'],
+];
+const FD_TESTS: { left: number[]; right: number; label: string }[] = [
+  { left: [0], right: 1, label: 'Student_ID → Student_Name' },
+  { left: [1], right: 0, label: 'Student_Name → Student_ID' },
+  { left: [2], right: 3, label: 'Course_Code → Course_Title' },
+  { left: [2], right: 4, label: 'Course_Code → Grade' },
+  { left: [0, 2], right: 4, label: 'Student_ID, Course_Code → Grade' },
+];
+const GROUP_COLORS = ['var(--cyan)', 'var(--purple)', 'var(--orange)', 'var(--green)', 'var(--red)'];
+
+/** Pick an FD: rows are grouped by the left side; it holds when every group has one right-side value. */
+export function FdTableViz() {
+  const [i, setI] = useState(0);
+  const t = FD_TESTS[i];
+  const keyOf = (r: string[]) => t.left.map((c) => r[c]).join(' + ');
+  const groups = [...new Set(FD_ROWS.map(keyOf))];
+  const broken = groups.filter((g) => new Set(FD_ROWS.filter((r) => keyOf(r) === g).map((r) => r[t.right])).size > 1);
+  const holds = broken.length === 0;
+  return (
+    <Viz title="Does the rule hold?" tryThis={['Rows with the same colour have the same left side. The rule holds only if each colour has ONE value on the right.']}
+      caption={holds
+        ? <>✓ <b>{t.label}</b> holds: every {t.left.map((c) => FD_COLS[c]).join(' + ')} value always comes with the same {FD_COLS[t.right]}.</>
+        : <>✗ <b>{t.label}</b> does not hold: {broken[0]} comes with different {FD_COLS[t.right]} values.</>}>
+      <Presets items={FD_TESTS.map((x, j) => ({ label: x.label, onClick: () => setI(j), active: i === j }))} />
+      <div className="nf-scroll">
+        <table className="nf-table">
+          <thead><tr>{FD_COLS.map((c, k) => <th key={c} className={t.left.includes(k) ? 'fd-left' : k === t.right ? 'fd-right' : ''}>{c}</th>)}</tr></thead>
+          <tbody>
+            {FD_ROWS.map((r, ri) => {
+              const g = groups.indexOf(keyOf(r));
+              const bad = broken.includes(keyOf(r));
+              return (
+                <tr key={ri} style={{ ['--gc' as string]: GROUP_COLORS[g % GROUP_COLORS.length] }} className="fd-row">
+                  {r.map((v, k) => <td key={k} className={t.left.includes(k) ? 'fd-left' : k === t.right ? (bad ? 'fd-right bad' : 'fd-right') : ''}>{v}</td>)}
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </Viz>
+  );
+}
