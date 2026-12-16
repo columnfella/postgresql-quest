@@ -20,10 +20,12 @@ const registry: Record<string, LearnMeta[]> = {
   '03-sql-functions': [
     { slug: 'builtins', title: 'Built-in functions', summary: 'Text, numbers, times and intervals, CASE and COALESCE on university data.', minutes: 7, icon: 'db_function.svg', load: () => import('./sql/03a-builtins') },
     { slug: 'plpgsql', title: 'PL/pgSQL, functions and procedures', summary: 'DO blocks, SELECT INTO and FOUND, the class procedure, your own functions.', minutes: 10, icon: 'db_function.svg', load: () => import('./sql/03b-plpgsql') },
+    { slug: 'procedures-class', title: 'Procedures: the Dec 8 scripts, step by step', summary: 'Block 1 (PERFORM, FOUND), block 2 (SELECT INTO), procedure.sql, call_procedure.sql (CALL, \\prompt, current_setting).', minutes: 9, icon: 'db_function.svg', load: () => import('./sql/03c-procedures') },
   ],
   '04-triggers': [
     { slug: 'trigger-basics', title: 'Trigger functions, BEFORE and AFTER', summary: 'Write a trigger, change NEW, choose the timing, avoid the RETURN NULL bug.', minutes: 8, icon: 'db_trigger.svg', load: () => import('./sql/04a-trigger-basics') },
     { slug: 'capacity-trigger', title: 'The class capacity trigger', summary: 'Install trg_check_capacity, run the class tests, find the UPDATE hole.', minutes: 9, icon: 'db_trigger.svg', load: () => import('./sql/04b-capacity') },
+    { slug: 'capacity-trigger-v2', title: 'The capacity trigger, version 2', summary: 'trg_check_capacity.sql part 2: current_count, one IF, +1, and the DELETE hole to fix.', minutes: 8, icon: 'db_trigger.svg', load: () => import('./sql/04d-capacity-v2') },
     { slug: 'integrity-constraints', title: 'Integrity constraints vs triggers', summary: 'Watt ch. 9: entity and referential integrity, FK rules, enterprise constraints.', minutes: 8, icon: 'db_trigger.svg', load: () => import('./sql/04c-integrity') },
   ],
   '05-normalization': [
