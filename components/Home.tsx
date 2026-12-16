@@ -81,7 +81,7 @@ function ChapterCard({ ch, i, g, onOpen }: { ch: Chapter; i: number; g: Game; on
   );
 }
 
-export default function Home({ g, onOpen, openPanel, onFinal, onLabEval, onPlan }: { g: Game; onOpen: (chapterId: string) => void; openPanel: (p: PanelId) => void; onFinal?: () => void; onLabEval?: () => void; onPlan?: () => void }) {
+export default function Home({ g, onOpen, openPanel, onFinal, onLabEval, onPlan, onFinals }: { g: Game; onOpen: (chapterId: string) => void; openPanel: (p: PanelId) => void; onFinal?: () => void; onLabEval?: () => void; onPlan?: () => void; onFinals?: () => void }) {
   const course = useCourse();
   const s = g.state;
   const totalDone = course.allLessons.filter((l) => s.lessons[l.id]?.done).length;
@@ -93,10 +93,18 @@ export default function Home({ g, onOpen, openPanel, onFinal, onLabEval, onPlan 
           <p>{course.subtitle || course.tagline}</p>
         </div>
         {onPlan && (
-          <button className="plan-banner" onClick={onPlan}>
-            <b>Final tomorrow · Thu Dec 17, 1:00 PM</b>
-            <span>Open tonight’s study plan: time blocks, your next labs, focus timer, brown noise →</span>
-          </button>
+          <div className="plan-banners">
+            <button className="plan-banner" onClick={onPlan}>
+              <b>DB final · Thu Dec 17, 1:00 PM</b>
+              <span>Tonight’s DB plan: time blocks, your next labs, syntax sheet →</span>
+            </button>
+            {onFinals && (
+              <button className="plan-banner fin" onClick={onFinals}>
+                <b>Finals week · all 4 exams</b>
+                <span>DB, OS, Finance, Management: hour by hour until Monday →</span>
+              </button>
+            )}
+          </div>
         )}
         {course.finalExam && onFinal && (
           <section className="exam-card final-card">

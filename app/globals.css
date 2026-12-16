@@ -2467,3 +2467,38 @@ code { background: var(--ide-panel-2); color: var(--ink); border-radius: 3px; }
 .plan-code { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; }
 .plan-code h4 { margin: 0 0 6px; }
 .plan-code pre { margin: 0; font-size: 12px; white-space: pre; overflow-x: auto; }
+.plan-banners { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; margin-top: 14px; }
+.plan-banners .plan-banner { margin-top: 0; }
+.plan-banner.fin { border-color: var(--purple); background: color-mix(in srgb, var(--purple) 12%, var(--card)); }
+.fp-days { display: flex; gap: 6px; flex-wrap: wrap; }
+.fp-days button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--ink); cursor: pointer; min-width: 92px; }
+.fp-days button small { color: var(--red); font-weight: 800; font-size: 11px; }
+.fp-days button.on { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan); }
+.fp-days button.today b::after { content: ' · today'; color: var(--orange); font-size: 11px; }
+.fp-exam { padding: 10px 14px; border-radius: 8px; background: color-mix(in srgb, var(--red) 14%, var(--card)); border: 1px solid var(--red); font-weight: 800; }
+.plan-block { border-left: 4px solid var(--fc, var(--line)); }
+.fp-tag { display: inline-block; padding: 1px 7px; margin-right: 6px; border-radius: 5px; background: var(--fc, var(--muted)); color: #fff; font-size: 11px; font-weight: 800; vertical-align: 2px; text-transform: uppercase; }
+
+/* ---------- absolute focus mode ---------- */
+.plan-noise .fm-start { background: var(--red); border-color: var(--red); color: #fff; font-weight: 800; }
+.focus-mode { position: fixed; right: 16px; bottom: 34px; z-index: 900; width: min(380px, calc(100vw - 32px)); max-height: 70vh; overflow: auto; padding: 14px 16px; border: 2px solid var(--red); border-radius: 12px; background: var(--card); color: var(--ink); box-shadow: 0 12px 40px rgba(0,0,0,0.35); }
+.focus-mode.rest { border-color: var(--green); }
+.fm-main small { font-weight: 800; text-transform: uppercase; color: var(--red); font-size: 11px; }
+.focus-mode.rest .fm-main small { color: var(--green); }
+.fm-main h1 { font-size: 15px; margin: 4px 0; line-height: 1.35; }
+.fm-clock { font-family: ui-monospace, Consolas, monospace; font-size: 34px; font-weight: 800; }
+.fm-main ul { margin: 6px 0; padding-left: 18px; font-size: 13px; line-height: 1.45; }
+.fm-next { font-size: 12px; color: var(--muted); margin: 6px 0; }
+.fm-link { font-size: 13px; font-weight: 700; color: var(--cyan); }
+.fm-noise { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 13px; }
+.fm-noise button, .fm-quitbox button, .fm-away button { padding: 5px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card-2, var(--card)); color: var(--ink); cursor: pointer; font-size: 13px; }
+.fm-noise button.on { background: var(--cyan); color: #fff; border-color: var(--cyan); }
+.fm-quit { margin-top: 10px; border: 0; background: none; color: var(--muted); font-size: 11px; text-decoration: underline; cursor: pointer; padding: 0; }
+.fm-quitbox { margin-top: 10px; font-size: 13px; }
+.fm-quitbox input { width: 100%; margin: 6px 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--card-2, var(--card)); color: var(--ink); }
+.fm-quitbox div { display: flex; gap: 6px; flex-wrap: wrap; }
+.fm-quitbox button:disabled { opacity: 0.4; cursor: not-allowed; }
+.fm-away { position: fixed; inset: 0; z-index: 950; display: grid; place-content: center; gap: 14px; padding: 24px; text-align: center; background: rgba(150, 20, 20, 0.96); color: #fff; }
+.fm-away h2 { font-size: 32px; margin: 0; }
+.fm-away p { font-size: 17px; margin: 0; }
+.fm-away button { justify-self: center; font-size: 16px; padding: 10px 22px; background: #fff; color: #7a0f0f; border: 0; font-weight: 800; }

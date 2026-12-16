@@ -12,6 +12,8 @@ import ExamLoader from './Exam';
 import FinalExamLoader from './FinalExam';
 import LabEval, { loadEval, recordEval } from './LabEval';
 import StudyPlan from './StudyPlan';
+import FocusMode from './FocusMode';
+import FinalsPlan from './FinalsPlan';
 import Home, { TopBar } from './Home';
 import Lesson, { type LessonResult } from './Lesson';
 import Match from './Match';
@@ -65,13 +67,22 @@ type Screen =
   | { v: 'results'; lesson: L; r: LessonResult }
   | { v: 'lab'; chapterId: string; lab: LabMeta; seq?: LabMeta[] }
   | { v: 'labeval' }
-  | { v: 'plan' };
+  | { v: 'plan' }
+  | { v: 'finals' };
 
 export type PanelId = 'profile' | 'settings' | 'calc' | 'rename' | 'terminal';
 
 export default function Game({ course: raw }: { course: Course }) {
   const course = useCourseIndex(raw);
   const g = useGame(course);
+  // Absolute focus mode: survives navigation and reloads until quit with the typed sentence
+  const [focusOn, setFocusOn] = useState(false);
+  useEffect(() => {
+    try { if (localStorage.getItem('pgq-focus-on') === '1') setFocusOn(true); } catch { /* noop */ }
+    const on = () => { setFocusOn(true); try { localStorage.setItem('pgq-focus-on', '1'); } catch { /* noop */ } };
+    window.addEventListener('pgq-focus', on);
+    return () => window.removeEventListener('pgq-focus', on);
+  }, []);
   const [screen, setScreen] = useState<Screen>({ v: 'home' });
   const [panel, setPanel] = useState<null | PanelId>(null);
   const toggleCalc = useCallback(() => setPanel((p) => (p === 'calc' ? null : 'calc')), []);
@@ -103,7 +114,7 @@ export default function Game({ course: raw }: { course: Course }) {
     else setPanel(id);
   };
   const activity: ActivityId | null = full ? 'terminal' : screen.v === 'home' || screen.v === 'chapter' ? 'home' : null;
-  const where = full ? 'psql' : screen.v === 'home' ? 'chapters' : 'chapterId' in screen ? `${course.chapterMap[screen.chapterId]?.title ?? ''}${screen.v === 'lab' ? ` › ${screen.lab.title}` : ''}` : screen.v === 'chapter' ? course.chapterMap[screen.id]?.title ?? '' : screen.v === 'labeval' ? 'final evaluation (labs)' : screen.v === 'plan' ? 'tonight’s plan' : screen.v === 'learn' ? screen.lesson.title : screen.v === 'play' || screen.v === 'results' ? screen.lesson.title : '';
+  const where = full ? 'psql' : screen.v === 'home' ? 'chapters' : 'chapterId' in screen ? `${course.chapterMap[screen.chapterId]?.title ?? ''}${screen.v === 'lab' ? ` › ${screen.lab.title}` : ''}` : screen.v === 'chapter' ? course.chapterMap[screen.id]?.title ?? '' : screen.v === 'labeval' ? 'final evaluation (labs)' : screen.v === 'plan' ? 'tonight’s plan' : screen.v === 'finals' ? 'finals week' : screen.v === 'learn' ? screen.lesson.title : screen.v === 'play' || screen.v === 'results' ? screen.lesson.title : '';
   const play = (lesson: L) => go({ v: 'play', lesson });
   const back = (lesson: L) => go({ v: 'chapter', id: lesson.chapterId });
 
@@ -163,7 +174,7 @@ export default function Game({ course: raw }: { course: Course }) {
             <AnimatePresence mode="wait">
               {screen.v === 'home' && (
                 <m.div key="home" initial={{ opacity: 0, x: -30 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -30 }} transition={{ duration: 0.18 }}>
-                  <Home g={g} onOpen={(id) => go({ v: 'chapter', id })} openPanel={openPanel} onFinal={() => go({ v: 'final' })} onLabEval={() => go({ v: 'labeval' })} onPlan={() => go({ v: 'plan' })} />
+                  <Home g={g} onOpen={(id) => go({ v: 'chapter', id })} openPanel={openPanel} onFinal={() => go({ v: 'final' })} onLabEval={() => go({ v: 'labeval' })} onPlan={() => go({ v: 'plan' })} onFinals={() => go({ v: 'finals' })} />
                 </m.div>
               )}
               {screen.v === 'chapter' && (
@@ -189,6 +200,11 @@ export default function Game({ course: raw }: { course: Course }) {
               {screen.v === 'evaluate' && course.chapterMap[screen.chapterId] && (
                 <m.div key={'v' + screen.chapterId} initial={{ opacity: 0, y: 40 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ type: 'spring', stiffness: 260, damping: 24 }}>
                   <EvaluateLoader g={g} chapter={course.chapterMap[screen.chapterId]} onExit={() => go({ v: 'chapter', id: screen.chapterId })} openCalc={toggleCalc} />
+                </m.div>
+              )}
+              {screen.v === 'finals' && (
+                <m.div key="finals" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+                  <FinalsPlan g={g} onExit={() => go({ v: 'home' })} onApp={(s) => go({ v: s })} />
                 </m.div>
               )}
               {screen.v === 'plan' && (
@@ -247,6 +263,7 @@ export default function Game({ course: raw }: { course: Course }) {
                 </m.div>
               )}
             </AnimatePresence>
+            {focusOn && <FocusMode onClose={() => { setFocusOn(false); try { localStorage.removeItem('pgq-focus-on'); } catch { /* noop */ } }} />}
 
             {dock && <TerminalDock user={g.profile.name} onClose={() => setDock(false)} />}
             <StatusBar g={g} where={where} onDock={() => setDock((d) => !d)} />
