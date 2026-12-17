@@ -1,6 +1,7 @@
 'use client';
 // Syntax cheat sheet shown next to function / procedure / trigger labs, so only the logic has to come from memory.
 import { CodeBlock } from './common';
+import type { PlKind } from '@/lib/skeleton';
 
 const BLOCK = `DECLARE
   v_n   INT := 0;            -- := assigns
@@ -44,6 +45,34 @@ $$;
 
 SELECT f(1);  SELECT * FROM f_table('SSE');  CALL p(102);`;
 
+const PROCEDURE = `CREATE OR REPLACE PROCEDURE get_instructor_by_id(v_ins_id INT)
+LANGUAGE plpgsql
+AS $$
+DECLARE
+  v_fname TEXT;                         -- one line per variable
+  v_lname TEXT;
+BEGIN
+  SELECT ins_fname, ins_lname
+    INTO v_fname, v_lname               -- columns land in variables, in order
+    FROM instructor
+   WHERE ins_id = v_ins_id;
+
+  IF FOUND THEN
+    INSERT INTO some_log VALUES (v_ins_id, 'Dr ' || v_fname || ' ' || v_lname);
+    RAISE NOTICE 'The instructor with id % is Dr % %.', v_ins_id, v_fname, v_lname;
+  ELSE
+    RAISE NOTICE 'Instructor with id % not found.', v_ins_id;
+  END IF;
+END;
+$$;
+
+CALL get_instructor_by_id(102);         -- procedures: CALL, never SELECT
+DROP PROCEDURE get_instructor_by_id(INT);
+
+-- id from a setting (call_procedure.sql):
+SET my.ins_id TO '102';
+CALL get_instructor_by_id(CAST(current_setting('my.ins_id') AS INT));`;
+
 const TRIGGERS = `CREATE OR REPLACE FUNCTION fn()
 RETURNS trigger
 LANGUAGE plpgsql AS $$
@@ -66,7 +95,7 @@ CREATE TRIGGER trg_name
 
 DROP TRIGGER IF EXISTS trg_name ON table_name;`;
 
-export default function SyntaxSheet({ kind }: { kind: 'trigger' | 'routine' }) {
+export default function SyntaxSheet({ kind }: { kind: PlKind }) {
   return (
     <details className="syntax-sheet" open>
       <summary>Syntax sheet: copy the shape, write only the logic</summary>
@@ -83,6 +112,11 @@ export default function SyntaxSheet({ kind }: { kind: 'trigger' | 'routine' }) {
             </tbody>
           </table>
           <p className="small muted">Use BEFORE to change or reject a row, AFTER to react (logs, counters). Same 5 key columns for a section: <code>sem_year, sem_code, crs_code, sec_nbr, sec_type</code>.</p>
+        </>
+      ) : kind === 'procedure' ? (
+        <>
+          <CodeBlock code={PROCEDURE} />
+          <p className="small muted">A procedure has <b>no RETURNS</b> and no RETURN value. <code>||</code> glues text. Functions instead: <code>RETURNS type</code>, <code>RETURN x;</code>, called with <code>SELECT f(…)</code>.</p>
         </>
       ) : <CodeBlock code={ROUTINES} />}
       <h4>Inside BEGIN … END</h4>

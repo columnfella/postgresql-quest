@@ -63,8 +63,9 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen, mode }: { 
       setEx(e);
       let draft: string | null = null;
       try { draft = localStorage.getItem(DKEY); } catch { /* noop */ }
-      const start = e.starter ? e.starter + '\n' : (plSkeleton(e.solution) ?? '');
-      setSql(draft && draft.trim() ? draft : start);
+      const start = plSkeleton(e.solution) ?? (e.starter ? e.starter + '\n' : '');
+      const stale = !draft || !draft.trim() || draft.trim() === (e.starter ?? '').trim();
+      setSql(stale ? start : draft!);
     }).catch(() => alive && setLoadErr(true));
     return () => { alive = false; };
   }, [chapter.id, key, DKEY]);
@@ -232,6 +233,7 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen, mode }: { 
           <div className="card lab-editor">
             <div className="lab-editor-head">
               <span className="muted small">PostgreSQL · university</span>
+              {ex && plSkeleton(ex.solution) && <button className="link-btn" onClick={() => setSql(plSkeleton(ex.solution)!)} title="Replace the editor content with the syntax skeleton">Start from skeleton</button>}
               <button className="link-btn" onClick={resetDb} disabled={!!busy || status !== 'ready'} title="Undo the changes your Run made to the scratch database"><RotateCcw size={14} /> Reset data</button>
             </div>
             <SqlEditor value={sql} onChange={setSql} onRun={run} onSubmit={submit} minRows={10} />

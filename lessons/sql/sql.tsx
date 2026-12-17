@@ -9,6 +9,8 @@ import type { Block } from '@/lib/pg/run';
 import { Btn } from '@/components/ui';
 import { Output, PgStarting, ResultPre, SqlEditor, usePg } from '@/components/sql/common';
 import { QueryVizLoader } from '@/components/sql/QueryViz';
+import SyntaxSheet from '@/components/sql/SyntaxSheet';
+import { plKind, plSkeleton } from '@/lib/skeleton';
 
 /** A query you can run and edit, on a scratch copy of the university database shared by the lesson. */
 export function SqlRunner({ sql, title, note, setup = '', rows = 5 }: { sql: string; title?: ReactNode; note?: ReactNode; setup?: string; rows?: number }) {
@@ -60,7 +62,7 @@ const drafts = new Map<string, string>(); // keeps what was typed when a wrong a
 
 function SqlCheckBox({ o, submit, locked }: { o: Parameters<typeof sqlCheck>[0]; submit: (ok: boolean, fb?: ReactNode) => void; locked: boolean }) {
   const { status, error } = usePg();
-  const [code, setCode0] = useState(drafts.get(o.id) ?? o.starter ?? '');
+  const [code, setCode0] = useState(drafts.get(o.id) ?? plSkeleton(o.solution) ?? o.starter ?? '');
   const setCode = (v: string) => { drafts.set(o.id, v); setCode0(v); };
   const [busy, setBusy] = useState(false);
   const go = async () => {
@@ -82,6 +84,7 @@ function SqlCheckBox({ o, submit, locked }: { o: Parameters<typeof sqlCheck>[0];
   return (
     <div className="sql-check">
       <PgStarting status={status} error={error} />
+      {!locked && plKind(o.solution) && <SyntaxSheet kind={plKind(o.solution)!} />}
       <SqlEditor value={code} onChange={setCode} onRun={go} onSubmit={go} minRows={4} disabled={locked} label="Your SQL" />
       {!locked && <Btn variant="primary" onClick={go} disabled={busy || status !== 'ready'}><Send size={15} /> {busy ? 'Checking…' : 'Check my SQL'}</Btn>}
     </div>

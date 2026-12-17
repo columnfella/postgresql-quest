@@ -6,9 +6,11 @@ const ROUTINE = /CREATE\s+(?:OR\s+REPLACE\s+)?(FUNCTION|PROCEDURE)\b[\s\S]*?\$\$
 const TRIGGER = /CREATE\s+TRIGGER\s+(\w+)[\s\S]*?\bON\s+(\w+)[\s\S]*?EXECUTE\s+(?:FUNCTION|PROCEDURE)\s+(\w+)\s*\(\s*\)\s*;/gi;
 
 /** Which syntax sheet fits a lab: 'trigger', 'routine' (function / procedure), or null (plain SQL lab). */
-export function plKind(solution: string): 'trigger' | 'routine' | null {
+export type PlKind = 'trigger' | 'procedure' | 'function';
+export function plKind(solution: string): PlKind | null {
   if (/CREATE\s+TRIGGER/i.test(solution) || /RETURNS\s+trigger/i.test(solution)) return 'trigger';
-  if (/CREATE\s+(?:OR\s+REPLACE\s+)?(?:FUNCTION|PROCEDURE)/i.test(solution)) return 'routine';
+  if (/CREATE\s+(?:OR\s+REPLACE\s+)?PROCEDURE/i.test(solution)) return 'procedure';
+  if (/CREATE\s+(?:OR\s+REPLACE\s+)?FUNCTION/i.test(solution)) return 'function';
   return null;
 }
 
@@ -30,9 +32,12 @@ function routine(block: string): string {
       : isProc ? ''
       : rowsOut ? '  RETURN QUERY SELECT …;\n'
       : '  RETURN …;\n';
-    body = '\nDECLARE\n  -- variables if you need them, e.g.  v_n INT;\nBEGIN\n  -- your logic here\n' + ret + 'END;\n';
+    const hint = isProc ? '  -- your logic here, e.g.  SELECT … INTO …;  IF FOUND THEN … ELSE … END IF;\n' : '  -- your logic here\n';
+    body = '\nDECLARE\n  -- variables if you need them, e.g.  v_name TEXT;\nBEGIN\n' + hint + ret + 'END;\n';
   }
-  return `${head}${body}$$${tail === ';' ? ';' : ' ' + tail}`;
+  const name = /(?:FUNCTION|PROCEDURE)\s+(\w+)/i.exec(head)?.[1] ?? 'name';
+  const test = isProc ? `\n\n-- test it:  CALL ${name}(…);` : '';
+  return `${head}${body}$$${tail === ';' ? ';' : ' ' + tail}${test}`;
 }
 
 function trigger(name: string, table: string, fn: string): string {
