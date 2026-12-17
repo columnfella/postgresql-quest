@@ -15,6 +15,8 @@ import { CodeBlock, Output, PgStarting, Prose, ResultPre, SqlEditor, usePg } fro
 import { QueryVizLoader } from './QueryViz';
 import { DbReference } from './DbReference';
 import { Modal } from '../ui';
+import SyntaxSheet from './SyntaxSheet';
+import { plKind, plSkeleton } from '@/lib/skeleton';
 
 type LeftTab = 'problem' | 'schema' | 'solution';
 type OutTab = 'run' | 'viz' | 'verdict';
@@ -61,7 +63,8 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen, mode }: { 
       setEx(e);
       let draft: string | null = null;
       try { draft = localStorage.getItem(DKEY); } catch { /* noop */ }
-      setSql(draft ?? (e.starter ? e.starter + '\n' : ''));
+      const start = e.starter ? e.starter + '\n' : (plSkeleton(e.solution) ?? '');
+      setSql(draft && draft.trim() ? draft : start);
     }).catch(() => alive && setLoadErr(true));
     return () => { alive = false; };
   }, [chapter.id, key, DKEY]);
@@ -168,6 +171,7 @@ export default function LabScreen({ g, chapter, meta, onExit, onOpen, mode }: { 
               <h1>{idx + 1}. {ex.title}</h1>
               <div className="lab-tags"><DiffPill k={ex.difficulty} /><span className="tag">{ex.section}</span>{solved && <span className="tag ok">Solved {'★'.repeat(prog?.stars ?? 0)}</span>}</div>
               <Prose text={ex.prompt} />
+              {plKind(ex.solution) && <SyntaxSheet kind={plKind(ex.solution)!} />}
               {ex.columns.length > 0 && (
                 <div className="lab-expect">
                   <h3>Expected output</h3>

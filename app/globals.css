@@ -2510,3 +2510,11 @@ code { background: var(--ide-panel-2); color: var(--ink); border-radius: 3px; }
 .nf-table th.fd-left { background: color-mix(in srgb, var(--cyan) 22%, transparent); }
 .nf-table th.fd-right, .nf-table td.fd-right { outline: 2px solid color-mix(in srgb, var(--green) 60%, transparent); outline-offset: -2px; }
 .nf-table td.fd-right.bad { outline-color: var(--red); background: color-mix(in srgb, var(--red) 14%, transparent); }
+
+/* Syntax sheet beside PL/pgSQL labs */
+.syntax-sheet { margin: 14px 0; border: 1px solid var(--line, #3334); border-left: 3px solid var(--c, var(--green)); border-radius: 8px; padding: 8px 12px; background: color-mix(in srgb, var(--card) 92%, var(--c, var(--green))); }
+.syntax-sheet summary { cursor: pointer; font-weight: 700; }
+.syntax-sheet h4 { margin: 10px 0 4px; }
+.syntax-sheet pre { font-size: 12.5px; }
+.syntax-table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0; }
+.syntax-table th, .syntax-table td { border: 1px solid var(--line, #8884); padding: 3px 6px; text-align: left; vertical-align: top; }
