@@ -73,7 +73,9 @@ DROP PROCEDURE get_instructor_by_id(INT);
 SET my.ins_id TO '102';
 CALL get_instructor_by_id(CAST(current_setting('my.ins_id') AS INT));`;
 
-const TRIGGERS = `CREATE OR REPLACE FUNCTION fn()
+const TRIGGERS = `DROP TRIGGER IF EXISTS trg_name ON table_name;   -- optional, FIRST (never last: it would delete your trigger)
+
+CREATE OR REPLACE FUNCTION fn()
 RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
@@ -91,9 +93,7 @@ CREATE TRIGGER trg_name
   ON table_name
   FOR EACH ROW | FOR EACH STATEMENT
   [WHEN (OLD.grade IS DISTINCT FROM NEW.grade)]
-  EXECUTE FUNCTION fn();
-
-DROP TRIGGER IF EXISTS trg_name ON table_name;`;
+  EXECUTE FUNCTION fn();`;
 
 export default function SyntaxSheet({ kind }: { kind: PlKind }) {
   return (
