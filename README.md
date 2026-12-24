@@ -1,5 +1,9 @@
 # PostgreSQL Quest
 
+> **About this repository:** this is my own project. I built it on my personal GitHub account and migrated it here, to my professional account, with its full commit history (original dates and messages). — Saadeddine El Hajjaji
+>
+> **Course content is left out on purpose:** the question banks, lessons and exam material belong to the course, so they were removed from every commit. The commits, their messages and dates are unchanged. What you see here is the software: engine, UI, API, tooling and tests. It needs your own content files to run (format: [content/README.md](content/README.md)).
+
 A practice app for **CSC 3326 Database Systems (Fall 2026)**: interactive lessons, quizzes and LeetCode-style SQL
 exercises, all running on **real PostgreSQL inside your browser**, loaded with the university database used in class.
 It is built on the Management Quest engine (Next.js 15, React 19, TypeScript, Framer Motion) with an IDE look (VS Code activity and status bars, JetBrains New UI colours, syntax-coloured SQL editor). No sound effects.
