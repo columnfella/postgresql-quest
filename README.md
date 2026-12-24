@@ -83,3 +83,7 @@ npm run typecheck
 - Course material: CSC 3326 (N. Assem), university database script and in-class SQL; Watt & Eng, *Database Design*, 2nd ed. (ch. 9, 11, 12, 16).
 - Database engine: [PGlite](https://pglite.dev) (PostgreSQL compiled to WebAssembly; Apache 2.0 / PostgreSQL License).
 - UI icons: [Lucide](https://lucide.dev) (ISC). Confetti: [canvas-confetti](https://github.com/catdad/canvas-confetti) (ISC).
+
+## License
+
+Copyright © 2026 Saadeddine El Hajjaji. **All rights reserved.** You can read the code here, but using, copying, changing or selling it needs my written permission. See [LICENSE](LICENSE). Third-party parts keep their own licenses.
